@@ -18,6 +18,7 @@
  */
 
 import tools from "../data/tools.json";
+import meta from "../data/meta.json";
 import "../styles/global.css";
 
 // 1. EXTRACT CATEGORIES AND STATS (DUAL WIKI + TOOLS GROUPING)
@@ -25,7 +26,7 @@ const wikiCategories = [...new Set(tools.filter((t) => t.section === "Wiki").map
 const toolCategories = [...new Set(tools.filter((t) => t.section === "Tools").map((t) => t.category))];
 const categories = [...new Set(tools.map((t) => t.category))];
 const topPicks = tools.filter((t) => t.pricing?.includes("⭐") || t.pricing?.toLowerCase().includes("top"));
-const openSourceTools = tools.filter((t) => t.pricing?.toLowerCase().includes("open source") || t.pricing?.toLowerCase().includes("free"));
+const openSourceTools = tools.filter((t) => t.pricing?.toLowerCase().includes("open source"));
 
 // 2. HELPER TO CREATE CLEAN, URL-SAFE ANCHOR LINKS
 function toSlug(cat: string) {
@@ -99,7 +100,7 @@ function getDomain(urlStr: string) {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>EveryTool — Free & Curated Web Directory</title>
-		<meta name="description" content="Discover 2,300+ handpicked free tools, privacy champions, and open-source gems in a fun, playful directory." />
+		<meta name="description" content={`Discover ${tools.length.toLocaleString()} handpicked free tools, privacy champions, and open-source gems in a fun, playful directory.`} />
 		<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👀</text></svg>" />
 
 		<!-- Inline script for instant theme restore (prevents flicker) -->
@@ -116,16 +117,17 @@ function getDomain(urlStr: string) {
 		<!-- ===================================================================== -->
 		<!-- 1. TOP ANNOUNCEMENT TICKER TAPE (Bored.com Style Sunshine Marquee)    -->
 		<!-- ===================================================================== -->
+		<!-- Where to customize: Edit the cheerful notes or tips inside this loop. -->
 		<div class="w-full bg-[var(--ticker-bg)] text-[var(--ticker-text)] border-b-[2.5px] border-[var(--border-neo)] font-bold text-xs uppercase tracking-wide py-2 overflow-hidden relative select-none">
 			<div class="animate-marquee whitespace-nowrap flex items-center gap-8">
-				<span>★ 2,338 HAND-CURATED TOOLS WITH ZERO SPONSORED ADS</span>
+				<span>★ {tools.length.toLocaleString()} HAND-CURATED TOOLS WITH ZERO SPONSORED ADS</span>
 				<span>★ TIP: PRESS <kbd class="px-1.5 py-0.5 bg-black text-white rounded text-[10px]">CTRL + K</kbd> FOR LIGHTNING SPOTLIGHT SEARCH</span>
 				<span>★ CLICK THE DICE 🎲 BUTTON TO DISCOVER A SURPRISE GEM</span>
 				<span>★ SAVE YOUR FAVORITE GEMS DIRECTLY TO YOUR BROWSER TOOLKIT</span>
-				<span>★ 100% FREE & OPEN DIRECTORY HOSTED DIRECTLY ON GITHUB</span>
-				<span>★ THE LONGEST RECORDED FLIGHT OF A CHICKEN LASTED 13 SECONDS</span>
+				<span>★ 100% FREE & OPEN DIRECTORY HOSTED ON GITHUB</span>
+				<span>★ NEW HERE? CHECK THE BEGINNERS GUIDE TO STAY SAFE ONLINE</span>
 				<!-- Duplicate for continuous infinite scroll loop -->
-				<span>★ 2,338 HAND-CURATED TOOLS WITH ZERO SPONSORED ADS</span>
+				<span>★ {tools.length.toLocaleString()} HAND-CURATED TOOLS WITH ZERO SPONSORED ADS</span>
 				<span>★ TIP: PRESS <kbd class="px-1.5 py-0.5 bg-black text-white rounded text-[10px]">CTRL + K</kbd> FOR LIGHTNING SPOTLIGHT SEARCH</span>
 				<span>★ CLICK THE DICE 🎲 BUTTON TO DISCOVER A SURPRISE GEM</span>
 				<span>★ SAVE YOUR FAVORITE GEMS DIRECTLY TO YOUR BROWSER TOOLKIT</span>
@@ -221,7 +223,7 @@ function getDomain(urlStr: string) {
 							type="button" 
 							class="w-full text-left px-3.5 py-2.5 text-sm text-[var(--text-muted)] flex items-center justify-between cursor-pointer"
 						>
-							<span class="truncate">Search 2,300+ tools or feel curious...</span>
+							<span class="truncate">Search {tools.length.toLocaleString()} tools or feel curious...</span>
 							<kbd class="hidden sm:inline-block px-2 py-0.5 bg-[var(--bg-card-alt)] text-[var(--text-main)] text-[10px] font-mono font-bold rounded border border-[var(--border-neo)] shadow-[1px_1px_0px_var(--shadow-neo)]">
 								Ctrl + K
 							</kbd>
@@ -277,14 +279,26 @@ function getDomain(urlStr: string) {
 		</header>
 
 		<!-- ===================================================================== -->
-		<!-- 3. SUB-HEADER BAR (Last Updated, Quick Actions)                       -->
+		<!-- 3. SUB-HEADER BAR (Last Updated, Visitor Counter & Quick Actions)     -->
 		<!-- ===================================================================== -->
+		<!-- Where to customize: Update the date, labels, or visitor counter text  -->
+		<!-- directly inside this bar.                                             -->
 		<div class="max-w-7xl mx-auto px-4 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-[var(--text-muted)]">
-			<div class="flex items-center gap-2">
+			<div class="flex flex-wrap items-center gap-2">
 				<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-				<span>Last updated October 24, 2026</span>
+				<span>Last updated {meta.lastUpdated || "Recently"}</span>
 				<span class="text-[var(--text-faint)]">•</span>
 				<span>Zero trackers</span>
+				<span class="text-[var(--text-faint)]">•</span>
+				<!-- Shared Visitor Counter (updated live by the script at the bottom) -->
+				<span
+					class="inline-flex items-center gap-1.5 text-[var(--text-main)]"
+					title="Total shared visits to EveryTool"
+				>
+					<span aria-hidden="true">👀</span>
+					<span id="visitorCountDisplay" class="font-mono font-bold">...</span>
+					<span class="text-[var(--text-muted)] font-bold">visitors</span>
+				</span>
 			</div>
 			<div class="flex items-center gap-2">
 				<button id="quickRandomBtn" type="button" class="neo-btn bg-[var(--bg-card)] px-3 py-1.5 text-xs">
@@ -292,6 +306,28 @@ function getDomain(urlStr: string) {
 				</button>
 				<a href="#categories-section" class="neo-btn bg-[#fed7aa] text-black px-3 py-1.5 text-xs">
 					📂 All Categories ({categories.length})
+				</a>
+			</div>
+		</div>
+
+		<!-- ===================================================================== -->
+		<!-- 3B. SAFETY-FIRST WELCOME NOTE (FMHY Community Golden Rule)            -->
+		<!-- ===================================================================== -->
+		<!-- What this does: Reminds newcomers to keep an adblocker on and look    -->
+		<!-- for ⭐ trusted picks before exploring external links.                 -->
+		<!-- Where to customize: Edit the tip text or button link below.           -->
+		<div class="max-w-7xl mx-auto px-4 sm:px-8 pb-2">
+			<div class="neo-card px-4 py-2.5 bg-[#fef9c3] dark:bg-[#292524] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+				<div class="flex items-center gap-2 text-[var(--text-main)] font-semibold">
+					<span class="text-base flex-shrink-0" aria-hidden="true">🛡️</span>
+					<span>
+						<strong>New here?</strong> Browse safely with an adblocker like
+						<a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener noreferrer" class="underline font-bold hover:text-amber-600 dark:hover:text-amber-400">uBlock Origin</a>,
+						and look for <strong>⭐</strong> on community-trusted favorites.
+					</span>
+				</div>
+				<a href="/beginners-guide" class="neo-btn bg-[var(--bg-card)] text-[var(--text-main)] px-3 py-1 text-[11px] flex-shrink-0 self-start sm:self-auto">
+					🧭 Read Beginners Guide →
 				</a>
 			</div>
 		</div>
@@ -330,7 +366,9 @@ function getDomain(urlStr: string) {
 											alt="" 
 											class="w-4 h-4 rounded-xs flex-shrink-0"
 											loading="lazy"
+											onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
 										/>
+										<span class="hidden w-4 h-4 text-xs flex items-center justify-center flex-shrink-0" aria-hidden="true">🌐</span>
 										<a 
 											href={tool.url} 
 											target="_blank" 
@@ -387,7 +425,9 @@ function getDomain(urlStr: string) {
 											alt="" 
 											class="w-4 h-4 rounded-xs flex-shrink-0"
 											loading="lazy"
+											onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
 										/>
+										<span class="hidden w-4 h-4 text-xs flex items-center justify-center flex-shrink-0" aria-hidden="true">🌐</span>
 										<a 
 											href={tool.url} 
 											target="_blank" 
@@ -411,8 +451,8 @@ function getDomain(urlStr: string) {
 						</div>
 					</div>
 
-					<a href="#categories-section" class="mt-4 pt-3 border-t border-[var(--border-neo)]/20 text-xs font-bold text-center text-[var(--text-muted)] hover:text-[var(--text-main)] block">
-						Explore more open source →
+					<a href="#open-source" class="mt-4 pt-3 border-t border-[var(--border-neo)]/20 text-xs font-bold text-center text-[var(--text-muted)] hover:text-[var(--text-main)] block">
+						Explore all {openSourceTools.length} open source picks →
 					</a>
 				</div>
 
@@ -428,22 +468,33 @@ function getDomain(urlStr: string) {
 						<!-- Game Boy LCD Olive Screen -->
 						<div class="retro-screen p-3 rounded-lg flex flex-col items-center justify-center min-h-[160px] text-center font-arcade relative overflow-hidden">
 							<div class="absolute top-1 left-2 text-[10px] opacity-60">EVERYBOY</div>
-							<div class="absolute top-1 right-2 text-[10px] opacity-60">BATTERY: FULL</div>
+							<div id="retroBatteryHud" class="absolute top-1 right-2 text-[10px] opacity-60">BATTERY: FULL</div>
 
-							<!-- Dynamic Screen Content -->
+							<!-- Dynamic Screen Content (Idle / Discovered Gem / Game Over) -->
 							<div id="retroScreenContent" class="py-2">
 								<div class="text-3xl leading-none mb-1">🕹️</div>
 								<div class="text-base font-bold leading-tight uppercase">READY PLAYER 1</div>
-								<div class="text-xs opacity-75 mt-1">TAP BUTTON TO ROLL GEM OR PLAY SNAKE</div>
+								<div class="text-xs opacity-75 mt-1">ROLL A GEM OR PLAY SNAKE BELOW</div>
 							</div>
+
+							<!-- Playable Mini Snake Canvas (Shown only while Snake is active) -->
+							<canvas id="snakeCanvas" width="180" height="108" class="hidden mt-3 rounded border border-black/30 bg-[#8fa377]"></canvas>
 						</div>
 
-						<!-- Handheld Buttons -->
-						<div class="mt-4 flex items-center justify-between gap-2">
+						<!-- Touch / Click D-Pad (Shown only while Snake is running) -->
+						<div id="snakeDpad" class="hidden mt-2.5 flex items-center justify-center gap-1.5">
+							<button type="button" data-dir="LEFT" class="snake-dir-btn px-2.5 py-1 bg-slate-300 dark:bg-slate-700 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 cursor-pointer" aria-label="Move Left">◀</button>
+							<button type="button" data-dir="UP" class="snake-dir-btn px-2.5 py-1 bg-slate-300 dark:bg-slate-700 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 cursor-pointer" aria-label="Move Up">▲</button>
+							<button type="button" data-dir="DOWN" class="snake-dir-btn px-2.5 py-1 bg-slate-300 dark:bg-slate-700 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 cursor-pointer" aria-label="Move Down">▼</button>
+							<button type="button" data-dir="RIGHT" class="snake-dir-btn px-2.5 py-1 bg-slate-300 dark:bg-slate-700 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 cursor-pointer" aria-label="Move Right">▶</button>
+						</div>
+
+						<!-- Handheld Action Buttons -->
+						<div class="mt-3.5 flex items-center justify-between gap-2">
 							<button 
 								id="retroResetBtn" 
 								type="button" 
-								class="px-3 py-1.5 bg-slate-300 dark:bg-slate-700 hover:opacity-80 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 shadow-xs cursor-pointer"
+								class="px-2.5 py-1.5 bg-slate-300 dark:bg-slate-700 hover:opacity-80 rounded text-[11px] font-bold text-black dark:text-white border border-black/40 shadow-xs cursor-pointer"
 							>
 								RESET
 							</button>
@@ -452,11 +503,15 @@ function getDomain(urlStr: string) {
 								type="button" 
 								class="flex-1 py-1.5 bg-[#ffc700] hover:bg-[#fde047] rounded text-xs font-bold text-black border border-black/40 shadow-xs cursor-pointer"
 							>
-								🎲 ROLL GEM
+								🎲 GEM
 							</button>
-							<div class="flex items-center gap-1 text-[10px] font-bold text-slate-500">
-								<span>● 1P</span>
-							</div>
+							<button 
+								id="retroSnakeBtn" 
+								type="button" 
+								class="flex-1 py-1.5 bg-[#bbf7d0] hover:bg-[#86efac] rounded text-xs font-bold text-black border border-black/40 shadow-xs cursor-pointer"
+							>
+								🐍 SNAKE
+							</button>
 						</div>
 					</div>
 
@@ -490,11 +545,16 @@ function getDomain(urlStr: string) {
 						</div>
 					</div>
 
-					<div class="mt-3 pt-3 border-t border-[var(--border-neo)]/20 flex items-center justify-between text-xs font-bold">
-						<span class="text-[10px] text-[var(--text-faint)]">Private & 100% Offline</span>
-						<button id="clearSavedBtn" type="button" class="text-red-500 hover:underline text-[11px] cursor-pointer hidden">
-							Clear all
-						</button>
+					<div class="mt-3 pt-3 border-t border-[var(--border-neo)]/20 flex items-center justify-between gap-2 text-xs font-bold">
+						<span class="text-[10px] text-[var(--text-faint)]">Private & Saved Locally</span>
+						<div class="flex items-center gap-2.5">
+							<button id="copySavedBtn" type="button" class="text-[var(--text-main)] hover:text-amber-600 dark:hover:text-amber-400 hover:underline text-[11px] cursor-pointer hidden" title="Copy your saved list to share or back up">
+								📋 Copy list
+							</button>
+							<button id="clearSavedBtn" type="button" class="text-red-500 hover:underline text-[11px] cursor-pointer hidden">
+								Clear all
+							</button>
+						</div>
 					</div>
 				</div>
 
@@ -502,51 +562,83 @@ function getDomain(urlStr: string) {
 		</section>
 
 		<!-- ===================================================================== -->
-		<!-- 5. CATEGORY FILTER CHIPS RIBBON (One-click quick jumps)              -->
+		<!-- 5. CATEGORY FILTER CHIPS RIBBON (Live in-page filtering)              -->
 		<!-- ===================================================================== -->
-		<section id="categories-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-6">
-			<div class="flex items-center justify-between mb-4">
+		<!-- What this does: Lets visitors filter by Top Picks, Open Source, or   -->
+		<!-- focus on a single category without leaving the page.                  -->
+		<!-- Where to customize: Add or style filter buttons inside this ribbon.   -->
+		<section id="categories-section" class="max-w-7xl mx-auto px-4 sm:px-8 py-6 scroll-mt-24">
+			<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
 				<h2 class="font-heading font-extrabold text-2xl text-[var(--text-main)] flex items-center gap-2">
 					<span>🗂️</span> All Directory Categories
 				</h2>
-				<span class="text-xs font-bold text-[var(--text-muted)]">
-					{categories.length} Categories • {tools.length} Tools
+				<span id="directoryFilterSummary" class="text-xs font-bold text-[var(--text-muted)]">
+					{categories.length} Categories • {tools.length.toLocaleString()} Tools
 				</span>
 			</div>
 
-			<!-- Quick Filter Pills -->
-			<div class="flex items-center gap-2 overflow-x-auto pb-2 custom-scroll text-xs font-bold select-none">
-				<a href="#all" class="neo-pill bg-[var(--text-main)] text-[var(--bg-card)] whitespace-nowrap">
-					⚡ All
-				</a>
+			<!-- Quick Filter Pills (Click to filter live in the page below) -->
+			<div id="directoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-2 custom-scroll text-xs font-bold select-none">
+				<button
+					type="button"
+					data-filter-type="all"
+					class="dir-filter-pill neo-pill bg-[var(--text-main)] text-[var(--bg-card)] whitespace-nowrap cursor-pointer transition"
+				>
+					⚡ All ({tools.length})
+				</button>
+				<button
+					type="button"
+					data-filter-type="top-picks"
+					class="dir-filter-pill neo-pill bg-[var(--bg-card)] hover:bg-[#fef08a] hover:text-black text-[var(--text-main)] whitespace-nowrap cursor-pointer transition"
+				>
+					⭐ Top Picks ({topPicks.length})
+				</button>
+				<button
+					type="button"
+					data-filter-type="open-source"
+					class="dir-filter-pill neo-pill bg-[var(--bg-card)] hover:bg-[#bbf7d0] hover:text-black text-[var(--text-main)] whitespace-nowrap cursor-pointer transition"
+				>
+					🌿 Open Source ({openSourceTools.length})
+				</button>
+				<span class="text-[var(--text-faint)] px-1" aria-hidden="true">|</span>
 				{categories.map((cat) => {
 					const meta = categoryMeta[cat] || { icon: "📁", subtitle: "" };
 					const catCount = tools.filter((t) => t.category === cat).length;
 					return (
-						<a 
-							href={`#${toSlug(cat)}`} 
-							class="neo-pill bg-[var(--bg-card)] hover:bg-[var(--bg-card-alt)] text-[var(--text-main)] whitespace-nowrap flex items-center gap-1.5 transition"
+						<button 
+							type="button"
+							data-filter-type="category"
+							data-category={cat}
+							class="dir-filter-pill neo-pill bg-[var(--bg-card)] hover:bg-[var(--bg-card-alt)] text-[var(--text-main)] whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition"
 						>
 							<span>{meta.icon}</span>
 							<span>{cat}</span>
 							<span class="text-[10px] opacity-60 font-mono">({catCount})</span>
-						</a>
+						</button>
 					);
 				})}
+			</div>
+
+			<!-- Active Filter Banner (only visible when a filter is active) -->
+			<div id="activeFilterNotice" class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border-2 border-[var(--border-neo)] text-xs font-bold">
+				<span id="activeFilterText" class="text-[var(--text-main)]">Showing filtered results</span>
+				<button id="resetDirectoryFilterBtn" type="button" class="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer">
+					Show all {tools.length.toLocaleString()} tools ✕
+				</button>
 			</div>
 		</section>
 
 		<!-- ===================================================================== -->
 		<!-- 6. MAIN DIRECTORY CARDS (Neo-Brutalist Bento Category Grid)          -->
 		<!-- ===================================================================== -->
-		<main class="max-w-7xl mx-auto px-4 sm:px-8 pb-20 space-y-12">
+		<main id="all" class="max-w-7xl mx-auto px-4 sm:px-8 pb-16 space-y-12">
 			{categories.map((cat) => {
 				const categoryTools = tools.filter((t) => t.category === cat);
 				const meta = categoryMeta[cat] || { icon: "📁", subtitle: "Handpicked tools & resources" };
 				const slug = toSlug(cat);
 
 				return (
-					<section id={slug} class="scroll-mt-24">
+					<section id={slug} data-category-section={cat} class="category-section scroll-mt-24">
 						<!-- Category Card Header -->
 						<div class="neo-card p-6 mb-6 bg-[var(--bg-card)]">
 							<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-[var(--border-neo)]/20">
@@ -560,10 +652,10 @@ function getDomain(urlStr: string) {
 									</p>
 								</div>
 								<div class="flex items-center gap-2">
-									<span class="neo-pill bg-[#ffc700] text-black">
+									<span class="category-count-pill neo-pill bg-[#ffc700] text-black">
 										{categoryTools.length} tools
 									</span>
-									<a href={`#${slug}`} class="neo-btn bg-[var(--bg-card-alt)] px-2.5 py-1 text-xs" title="Copy section link">
+									<a href={`#${slug}`} class="neo-btn bg-[var(--bg-card-alt)] px-2.5 py-1 text-xs" title="Jump to this section">
 										🔗
 									</a>
 								</div>
@@ -572,13 +664,18 @@ function getDomain(urlStr: string) {
 							<!-- Grid of tools inside this category -->
 							<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
 								{categoryTools.map((tool) => {
-									const isStarred = tool.pricing?.includes("⭐");
+									const isStarred = Boolean(tool.pricing?.includes("⭐") || tool.pricing?.toLowerCase().includes("top"));
+									const isOpenSource = Boolean(tool.pricing?.toLowerCase().includes("open source"));
 									const domain = getDomain(tool.url);
 
 									return (
-										<div class="neo-card-interactive p-4 bg-[var(--bg-canvas)] flex flex-col justify-between group">
+										<div
+											data-starred={isStarred ? "true" : "false"}
+											data-opensource={isOpenSource ? "true" : "false"}
+											class="tool-card neo-card-interactive p-4 bg-[var(--bg-canvas)] flex flex-col justify-between group"
+										>
 											<div>
-												<!-- Tool Header: Favicon, Name, Heart -->
+												<!-- Tool Header: Favicon (with clean fallback), Name, Heart -->
 												<div class="flex items-start justify-between gap-2 mb-2">
 													<div class="flex items-center gap-2 min-w-0">
 														<img 
@@ -586,7 +683,9 @@ function getDomain(urlStr: string) {
 															alt="" 
 															class="w-5 h-5 rounded-xs flex-shrink-0"
 															loading="lazy"
+															onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
 														/>
+														<span class="hidden w-5 h-5 text-sm flex items-center justify-center flex-shrink-0" aria-hidden="true">🌐</span>
 														<a 
 															href={tool.url} 
 															target="_blank" 
@@ -657,6 +756,57 @@ function getDomain(urlStr: string) {
 		</main>
 
 		<!-- ===================================================================== -->
+		<!-- 6B. CLOSING FOOTER (Community Credit, Links & Back to Top)            -->
+		<!-- ===================================================================== -->
+		<!-- Where to customize: Update the footer message, credits, or links.     -->
+		<footer class="border-t-[2.5px] border-[var(--border-neo)] bg-[var(--bg-card)] py-8 px-4 sm:px-8">
+			<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+				<div class="space-y-1.5">
+					<div class="flex items-center gap-2">
+						<span class="text-xl" aria-hidden="true">😲</span>
+						<span class="font-heading font-extrabold text-lg text-[var(--text-main)]">
+							everytool<span class="text-[#ffc700]">.</span>
+						</span>
+						<span class="neo-pill bg-[#fef08a] text-black text-[10px]">
+							{tools.length.toLocaleString()} free picks
+						</span>
+					</div>
+					<p class="text-xs text-[var(--text-muted)] max-w-md leading-relaxed">
+						A cozy, zero-tracker directory of free tools and open knowledge, lovingly inspired by the FMHY community.
+					</p>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+					<a href="/beginners-guide" class="neo-btn bg-[var(--bg-canvas)] text-[var(--text-main)] px-3 py-1.5">
+						📚 Beginners Guide
+					</a>
+					<a href="#top-picks" class="neo-btn bg-[var(--bg-canvas)] text-[var(--text-main)] px-3 py-1.5">
+						⭐ Top Picks
+					</a>
+					<a href="https://github.com/frenzyfox13/everytool/issues/new" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#fed7aa] text-black px-3 py-1.5">
+						💡 Suggest a Tool ↗
+					</a>
+					<a href="https://github.com/frenzyfox13/everytool" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#ffc700] text-black px-3 py-1.5">
+						⭐ GitHub ↗
+					</a>
+				</div>
+			</div>
+		</footer>
+
+		<!-- ===================================================================== -->
+		<!-- 6C. FLOATING BACK-TO-TOP BUTTON (Appears when scrolling down)         -->
+		<!-- ===================================================================== -->
+		<button
+			id="backToTopBtn"
+			type="button"
+			class="fixed bottom-6 left-6 z-40 neo-btn bg-[#ffc700] text-black px-3.5 py-2 text-xs font-extrabold opacity-0 pointer-events-none translate-y-2 transition-all duration-200"
+			aria-label="Scroll back to top"
+			title="Back to top"
+		>
+			↑ Top
+		</button>
+
+		<!-- ===================================================================== -->
 		<!-- 7. FLOATING SPOTLIGHT SEARCH MODAL (Ctrl + K)                         -->
 		<!-- ===================================================================== -->
 		<div id="searchModal" class="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-black/60 backdrop-blur-xs hidden">
@@ -668,7 +818,7 @@ function getDomain(urlStr: string) {
 					<input
 						type="text"
 						id="modalSearchInput"
-						placeholder="Search 2,300+ tools, categories, keywords..."
+						placeholder={`Search ${tools.length.toLocaleString()} tools, categories, keywords...`}
 						autocomplete="off"
 						class="w-full text-base bg-transparent focus:outline-none text-[var(--text-main)] placeholder:text-[var(--text-muted)] font-bold"
 					/>
@@ -794,7 +944,7 @@ function getDomain(urlStr: string) {
 						<span>Posts</span>
 					</a>
 					<a 
-						href="https://github.com" 
+						href="https://github.com/frenzyfox13/everytool" 
 						target="_blank" 
 						rel="noopener noreferrer" 
 						class="mobile-nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] text-[var(--text-main)] transition"
@@ -969,12 +1119,14 @@ function getDomain(urlStr: string) {
 				const badgeCount = document.getElementById("savedBadgeCount");
 				const savedDisplays = document.querySelectorAll(".savedCountDisplay");
 				const clearBtn = document.getElementById("clearSavedBtn");
+				const copySavedBtn = document.getElementById("copySavedBtn");
 
 				if (badgeCount) badgeCount.textContent = saved.length;
 				savedDisplays.forEach((el) => {
 					el.textContent = saved.length;
 				});
 				if (clearBtn) clearBtn.classList.toggle("hidden", saved.length === 0);
+				if (copySavedBtn) copySavedBtn.classList.toggle("hidden", saved.length === 0);
 
 				if (!listEl) return;
 
@@ -1034,24 +1186,52 @@ function getDomain(urlStr: string) {
 				});
 			}
 
+			function toggleToolBookmark(tool) {
+				if (!tool?.name) return false;
+				let saved = getSavedTools();
+				const exists = saved.some((s) => s.name === tool.name);
+
+				if (exists) {
+					saved = saved.filter((s) => s.name !== tool.name);
+					setSavedTools(saved);
+					showToast(`Removed "${tool.name.split("/")[0]}" from toolkit`);
+					return false;
+				} else {
+					saved.push({
+						name: tool.name,
+						url: tool.url,
+						category: tool.category || "",
+						pricing: tool.pricing || "",
+					});
+					setSavedTools(saved);
+					showToast(`Added "${tool.name.split("/")[0]}" to toolkit! 💖`);
+					return true;
+				}
+			}
+
 			document.querySelectorAll(".bookmark-btn").forEach((btn) => {
 				btn.addEventListener("click", () => {
 					try {
 						const tool = JSON.parse(btn.getAttribute("data-tool"));
-						let saved = getSavedTools();
-						const exists = saved.some((s) => s.name === tool.name);
-
-						if (exists) {
-							saved = saved.filter((s) => s.name !== tool.name);
-							setSavedTools(saved);
-							showToast(`Removed "${tool.name.split("/")[0]}" from toolkit`);
-						} else {
-							saved.push(tool);
-							setSavedTools(saved);
-							showToast(`Added "${tool.name.split("/")[0]}" to toolkit! 💖`);
-						}
+						toggleToolBookmark(tool);
 					} catch {}
 				});
+			});
+
+			document.getElementById("copySavedBtn")?.addEventListener("click", async () => {
+				const saved = getSavedTools();
+				if (saved.length === 0) return;
+
+				const formattedList = saved
+					.map((item, idx) => `${idx + 1}. ${item.name} — ${item.url}`)
+					.join("\n");
+
+				try {
+					await navigator.clipboard.writeText(formattedList);
+					showToast(`Copied ${saved.length} saved tools to clipboard! 💖`);
+				} catch {
+					showToast("Could not copy automatically — please try again.");
+				}
 			});
 
 			document.getElementById("clearSavedBtn")?.addEventListener("click", () => {
@@ -1065,13 +1245,153 @@ function getDomain(urlStr: string) {
 			updateBookmarkButtons();
 
 			// -------------------------------------------------------------
-			// E. RETRO GAME BOY WIDGET (SNAKE / RANDOM GEM SIMULATOR)
+			// E. RETRO GAME BOY WIDGET (PLAYABLE MINI SNAKE & RANDOM GEM)
 			// -------------------------------------------------------------
+			// What this section does:
+			// Powers both the Random Gem discovery mode and a playable mini
+			// Snake game inside the EVERYBOY olive LCD screen.
+			//
+			// Where you can customize:
+			// - Adjust `SNAKE_SPEED_MS` to make Snake faster or more relaxed.
+			// -------------------------------------------------------------
+			const SNAKE_SPEED_MS = 145;
 			const retroScreenContent = document.getElementById("retroScreenContent");
+			const retroBatteryHud = document.getElementById("retroBatteryHud");
 			const retroRollBtn = document.getElementById("retroRollBtn");
+			const retroSnakeBtn = document.getElementById("retroSnakeBtn");
 			const retroResetBtn = document.getElementById("retroResetBtn");
+			const snakeCanvas = document.getElementById("snakeCanvas");
+			const snakeDpad = document.getElementById("snakeDpad");
+			const snakeCtx = snakeCanvas?.getContext("2d");
+
+			let snakeTimer = null;
+			let snakeRunning = false;
+			let snakeCells = [];
+			let snakeDir = { x: 1, y: 0 };
+			let snakeNextDir = { x: 1, y: 0 };
+			let snakeFood = { x: 8, y: 4 };
+			let snakeScore = 0;
+
+			const GRID_COLS = 15;
+			const GRID_ROWS = 9;
+			const CELL_SIZE = 12;
+
+			function stopSnakeGame() {
+				if (snakeTimer) {
+					clearInterval(snakeTimer);
+					snakeTimer = null;
+				}
+				snakeRunning = false;
+				snakeCanvas?.classList.add("hidden");
+				snakeDpad?.classList.add("hidden");
+				retroScreenContent?.classList.remove("hidden");
+				if (retroBatteryHud) retroBatteryHud.textContent = "BATTERY: FULL";
+			}
+
+			function placeSnakeFood() {
+				let candidate;
+				do {
+					candidate = {
+						x: Math.floor(Math.random() * GRID_COLS),
+						y: Math.floor(Math.random() * GRID_ROWS),
+					};
+				} while (snakeCells.some((part) => part.x === candidate.x && part.y === candidate.y));
+				snakeFood = candidate;
+			}
+
+			function drawSnakeFrame() {
+				if (!snakeCtx || !snakeCanvas) return;
+				snakeCtx.fillStyle = "#8fa377";
+				snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+				// Draw food apple as a crisp dark LCD square
+				snakeCtx.fillStyle = "#1f271b";
+				snakeCtx.fillRect(snakeFood.x * CELL_SIZE + 2, snakeFood.y * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+
+				// Draw snake segments
+				snakeCells.forEach((part, idx) => {
+					snakeCtx.fillStyle = idx === 0 ? "#11160f" : "#2d3826";
+					snakeCtx.fillRect(part.x * CELL_SIZE + 1, part.y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+				});
+			}
+
+			function stepSnake() {
+				if (!snakeRunning) return;
+				snakeDir = snakeNextDir;
+
+				const head = {
+					x: snakeCells[0].x + snakeDir.x,
+					y: snakeCells[0].y + snakeDir.y,
+				};
+
+				const hitWall = head.x < 0 || head.x >= GRID_COLS || head.y < 0 || head.y >= GRID_ROWS;
+				const hitSelf = snakeCells.some((part) => part.x === head.x && part.y === head.y);
+
+				if (hitWall || hitSelf) {
+					const finalScore = snakeScore;
+					stopSnakeGame();
+					if (retroScreenContent) {
+						retroScreenContent.innerHTML = `
+							<div class="text-xs uppercase opacity-75">GAME OVER</div>
+							<div class="text-2xl font-bold leading-tight text-black mt-0.5">SCORE: ${finalScore}</div>
+							<div class="text-xs opacity-80 mt-1">PRESS 🐍 SNAKE TO PLAY AGAIN</div>
+						`;
+					}
+					return;
+				}
+
+				snakeCells.unshift(head);
+
+				if (head.x === snakeFood.x && head.y === snakeFood.y) {
+					snakeScore += 1;
+					if (retroBatteryHud) retroBatteryHud.textContent = `SCORE: ${snakeScore}`;
+					placeSnakeFood();
+				} else {
+					snakeCells.pop();
+				}
+
+				drawSnakeFrame();
+			}
+
+			function setSnakeDirection(dirName) {
+				if (!snakeRunning) return;
+				const vectors = {
+					UP: { x: 0, y: -1 },
+					DOWN: { x: 0, y: 1 },
+					LEFT: { x: -1, y: 0 },
+					RIGHT: { x: 1, y: 0 },
+				};
+				const next = vectors[dirName];
+				if (!next) return;
+				// Prevent reversing straight into the snake's own neck
+				if (next.x === -snakeDir.x && next.y === -snakeDir.y) return;
+				snakeNextDir = next;
+			}
+
+			function startSnakeGame() {
+				stopSnakeGame();
+				snakeRunning = true;
+				snakeScore = 0;
+				snakeDir = { x: 1, y: 0 };
+				snakeNextDir = { x: 1, y: 0 };
+				snakeCells = [
+					{ x: 4, y: 4 },
+					{ x: 3, y: 4 },
+					{ x: 2, y: 4 },
+				];
+				placeSnakeFood();
+
+				retroScreenContent?.classList.add("hidden");
+				snakeCanvas?.classList.remove("hidden");
+				snakeDpad?.classList.remove("hidden");
+				if (retroBatteryHud) retroBatteryHud.textContent = "SCORE: 0";
+
+				drawSnakeFrame();
+				snakeTimer = setInterval(stepSnake, SNAKE_SPEED_MS);
+			}
 
 			function rollRetroGem() {
+				stopSnakeGame();
 				if (!retroScreenContent) return;
 				const randomIndex = Math.floor(Math.random() * toolsData.length);
 				const gem = toolsData[randomIndex];
@@ -1087,13 +1407,49 @@ function getDomain(urlStr: string) {
 			}
 
 			retroRollBtn?.addEventListener("click", rollRetroGem);
+			retroSnakeBtn?.addEventListener("click", startSnakeGame);
 			retroResetBtn?.addEventListener("click", () => {
+				stopSnakeGame();
 				if (!retroScreenContent) return;
 				retroScreenContent.innerHTML = `
 					<div class="text-3xl leading-none mb-1">🕹️</div>
 					<div class="text-base font-bold leading-tight uppercase">READY PLAYER 1</div>
-					<div class="text-xs opacity-75 mt-1">TAP BUTTON TO ROLL GEM OR PLAY SNAKE</div>
+					<div class="text-xs opacity-75 mt-1">ROLL A GEM OR PLAY SNAKE BELOW</div>
 				`;
+			});
+
+			document.querySelectorAll(".snake-dir-btn").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					setSnakeDirection(btn.getAttribute("data-dir"));
+				});
+			});
+
+			window.addEventListener("keydown", (e) => {
+				if (!snakeRunning) return;
+				const activeTag = document.activeElement?.tagName;
+				if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+				if (!searchModal?.classList.contains("hidden")) return;
+
+				const keyMap = {
+					ArrowUp: "UP",
+					w: "UP",
+					W: "UP",
+					ArrowDown: "DOWN",
+					s: "DOWN",
+					S: "DOWN",
+					ArrowLeft: "LEFT",
+					a: "LEFT",
+					A: "LEFT",
+					ArrowRight: "RIGHT",
+					d: "RIGHT",
+					D: "RIGHT",
+				};
+
+				const mappedDir = keyMap[e.key];
+				if (mappedDir) {
+					e.preventDefault();
+					setSnakeDirection(mappedDir);
+				}
 			});
 
 			// -------------------------------------------------------------
@@ -1258,9 +1614,12 @@ function getDomain(urlStr: string) {
 					return;
 				}
 
+				const savedNames = new Set(getSavedTools().map((s) => s.name));
+
 				searchResults.innerHTML = matched.slice(0, 100).map((tool) => {
 					const nameHighlighted = highlightText(tool.name, query);
 					const descHighlighted = highlightText(tool.description, query);
+					const isSaved = savedNames.has(tool.name);
 					return `
 						<div class="neo-card p-3.5 bg-[var(--bg-card)] flex items-center justify-between gap-3 group">
 							<div class="min-w-0 flex-1">
@@ -1276,18 +1635,49 @@ function getDomain(urlStr: string) {
 									${descHighlighted}
 								</p>
 							</div>
-							<a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[var(--text-main)] text-[var(--bg-card)] px-3 py-1 text-xs group-hover:bg-[#ffc700] group-hover:text-black transition flex-shrink-0">
-								Open ↗
-							</a>
+							<div class="flex items-center gap-2 flex-shrink-0">
+								<button
+									type="button"
+									class="search-bookmark-btn text-base hover:scale-125 transition p-1 cursor-pointer"
+									data-tool-name="${encodeURIComponent(tool.name)}"
+									title="${isSaved ? 'Saved in your toolkit!' : 'Save to Pocket Toolkit'}"
+								>
+									${isSaved ? '💖' : '🤍'}
+								</button>
+								<a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[var(--text-main)] text-[var(--bg-card)] px-3 py-1 text-xs group-hover:bg-[#ffc700] group-hover:text-black transition">
+									Open ↗
+								</a>
+							</div>
 						</div>
 					`;
 				}).join("");
+
+				searchResults.querySelectorAll(".search-bookmark-btn").forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const name = decodeURIComponent(btn.getAttribute("data-tool-name") || "");
+						const found = toolsData.find((t) => t.name === name);
+						if (!found) return;
+						const nowSaved = toggleToolBookmark(found);
+						btn.textContent = nowSaved ? "💖" : "🤍";
+						btn.title = nowSaved ? "Saved in your toolkit!" : "Save to Pocket Toolkit";
+					});
+				});
 			}
 
 			modalSearchInput?.addEventListener("input", () => {
 				currentCategoryFilter = "All";
 				renderSearchResults();
 			});
+
+			// Automatically open Spotlight Search if linked with /?q=... (e.g. from Beginners Guide)
+			const urlSearchParam = new URLSearchParams(window.location.search).get("q");
+			if (urlSearchParam && urlSearchParam.trim().length > 0) {
+				openSearch();
+				if (modalSearchInput) {
+					modalSearchInput.value = urlSearchParam.trim();
+					renderSearchResults();
+				}
+			}
 
 			// -------------------------------------------------------------
 			// H. SLIDE-OUT RIGHT DRAWER NAVIGATION (COMMON ACROSS ALL SCREENS)
@@ -1322,6 +1712,238 @@ function getDomain(urlStr: string) {
 				link.addEventListener("click", () => {
 					closeMobileDrawer();
 				});
+			});
+
+			// -------------------------------------------------------------
+			// I. SHARED VISITOR COUNTER (PRIVACY-FIRST & OFFLINE-SAFE)
+			// -------------------------------------------------------------
+			// What this section does:
+			// Counts each visit once per browser session and displays the
+			// shared total right next to "Zero trackers" at the top of the page.
+			//
+			// Where you can customize:
+			// - Change `COUNTER_NAMESPACE` or `COUNTER_KEY` below if you ever
+			//   want to start a fresh counter or move to a different counter name.
+			// - Change `COUNT_ONCE_PER_SESSION` to `false` if you want every
+			//   page refresh to also add +1 to the total.
+			// -------------------------------------------------------------
+			const COUNTER_NAMESPACE = "everytool-curated-web";
+			const COUNTER_KEY = "visitors";
+			const COUNT_ONCE_PER_SESSION = true;
+
+			async function loadVisitorCounter() {
+				const countDisplay = document.getElementById("visitorCountDisplay");
+				if (!countDisplay) return;
+
+				const sessionFlag = "everytool-visit-counted";
+				const localFallbackKey = "everytool-visitor-fallback";
+				const alreadyCountedThisVisit = COUNT_ONCE_PER_SESSION && sessionStorage.getItem(sessionFlag) === "1";
+
+				// Pick "/hit" for a new visit (+1) or "/get" to read without double-counting refreshes
+				const action = alreadyCountedThisVisit ? "get" : "hit";
+				const endpoint = `https://abacus.jasoncameron.dev/${action}/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
+
+				try {
+					const response = await fetch(endpoint);
+					if (!response.ok) throw new Error("Counter service unavailable");
+
+					const data = await response.json();
+					if (typeof data?.value !== "number") throw new Error("Unexpected counter response");
+
+					if (!alreadyCountedThisVisit) {
+						sessionStorage.setItem(sessionFlag, "1");
+					}
+					localStorage.setItem(localFallbackKey, String(data.value));
+					countDisplay.textContent = data.value.toLocaleString();
+				} catch {
+					// Gentle offline fallback: keep a simple local count so the badge always feels complete
+					const savedFallback = Number(localStorage.getItem(localFallbackKey) || "0");
+					const nextFallback = alreadyCountedThisVisit && savedFallback > 0
+						? savedFallback
+						: savedFallback + 1;
+
+					if (!alreadyCountedThisVisit) {
+						sessionStorage.setItem(sessionFlag, "1");
+					}
+					localStorage.setItem(localFallbackKey, String(nextFallback));
+					countDisplay.textContent = nextFallback.toLocaleString();
+				}
+			}
+
+			loadVisitorCounter();
+
+			// -------------------------------------------------------------
+			// J. IN-PAGE DIRECTORY FILTERING & BACK-TO-TOP BUTTON
+			// -------------------------------------------------------------
+			// What this section does:
+			// 1. Powers the filter ribbon (All, Top Picks, Open Source, or a single category)
+			// 2. Connects "#top-picks", "#open-source", and "#all" links so they filter & scroll
+			// 3. Shows a gentle "↑ Top" button once you scroll down the page
+			//
+			// Where you can customize:
+			// - Adjust `BACK_TO_TOP_SCROLL_Y` to change when the "↑ Top" button appears.
+			// -------------------------------------------------------------
+			const BACK_TO_TOP_SCROLL_Y = 500;
+			const filterPills = document.querySelectorAll(".dir-filter-pill");
+			const categorySections = document.querySelectorAll(".category-section");
+			const directoryFilterSummary = document.getElementById("directoryFilterSummary");
+			const activeFilterNotice = document.getElementById("activeFilterNotice");
+			const activeFilterText = document.getElementById("activeFilterText");
+			const resetDirectoryFilterBtn = document.getElementById("resetDirectoryFilterBtn");
+
+			let activeFilterType = "all";
+			let activeCategoryName = "";
+
+			function applyDirectoryFilter(filterType, categoryName = "") {
+				// Clicking the already-active category pill returns to showing all tools
+				if (filterType === "category" && activeFilterType === "category" && activeCategoryName === categoryName) {
+					activeFilterType = "all";
+					activeCategoryName = "";
+				} else {
+					activeFilterType = filterType;
+					activeCategoryName = categoryName;
+				}
+
+				let visibleSections = 0;
+				let visibleTools = 0;
+
+				categorySections.forEach((section) => {
+					const sectionCategory = section.getAttribute("data-category-section") || "";
+					const cards = section.querySelectorAll(".tool-card");
+					const countPill = section.querySelector(".category-count-pill");
+
+					// Skip entire section if filtering by a specific category
+					if (activeFilterType === "category" && sectionCategory !== activeCategoryName) {
+						section.classList.add("hidden");
+						return;
+					}
+
+					let sectionVisibleCount = 0;
+					cards.forEach((card) => {
+						const isStarred = card.getAttribute("data-starred") === "true";
+						const isOpenSource = card.getAttribute("data-opensource") === "true";
+
+						let matches = true;
+						if (activeFilterType === "top-picks") matches = isStarred;
+						if (activeFilterType === "open-source") matches = isOpenSource;
+
+						card.classList.toggle("hidden", !matches);
+						if (matches) sectionVisibleCount += 1;
+					});
+
+					const showSection = sectionVisibleCount > 0;
+					section.classList.toggle("hidden", !showSection);
+
+					if (showSection) {
+						visibleSections += 1;
+						visibleTools += sectionVisibleCount;
+						if (countPill) countPill.textContent = `${sectionVisibleCount} tools`;
+					}
+				});
+
+				// Update active pill styling
+				filterPills.forEach((pill) => {
+					const pType = pill.getAttribute("data-filter-type");
+					const pCat = pill.getAttribute("data-category") || "";
+					const isSelected = pType === activeFilterType && (pType !== "category" || pCat === activeCategoryName);
+
+					pill.classList.toggle("bg-[var(--text-main)]", isSelected);
+					pill.classList.toggle("text-[var(--bg-card)]", isSelected);
+					pill.classList.toggle("bg-[var(--bg-card)]", !isSelected);
+					pill.classList.toggle("text-[var(--text-main)]", !isSelected);
+				});
+
+				// Update summary & notice bar
+				if (directoryFilterSummary) {
+					directoryFilterSummary.textContent = `${visibleSections} Categories • ${visibleTools.toLocaleString()} Tools`;
+				}
+
+				if (activeFilterNotice && activeFilterText) {
+					const isFiltered = activeFilterType !== "all";
+					activeFilterNotice.classList.toggle("hidden", !isFiltered);
+
+					if (activeFilterType === "top-picks") {
+						activeFilterText.textContent = `⭐ Showing ${visibleTools.toLocaleString()} Top Picks across ${visibleSections} categories`;
+					} else if (activeFilterType === "open-source") {
+						activeFilterText.textContent = `🌿 Showing ${visibleTools.toLocaleString()} Free & Open Source picks across ${visibleSections} categories`;
+					} else if (activeFilterType === "category") {
+						activeFilterText.textContent = `📂 Focused on "${activeCategoryName}" (${visibleTools.toLocaleString()} tools)`;
+					}
+				}
+			}
+
+			filterPills.forEach((pill) => {
+				pill.addEventListener("click", () => {
+					const filterType = pill.getAttribute("data-filter-type") || "all";
+					const categoryName = pill.getAttribute("data-category") || "";
+					applyDirectoryFilter(filterType, categoryName);
+				});
+			});
+
+			resetDirectoryFilterBtn?.addEventListener("click", () => {
+				applyDirectoryFilter("all");
+			});
+
+			function scrollToDirectory() {
+				document.getElementById("categories-section")?.scrollIntoView({ behavior: "smooth" });
+			}
+
+			// Connect navigation links (#top-picks, #open-source, #all) to live filters
+			document.querySelectorAll('a[href="#top-picks"]').forEach((link) => {
+				link.addEventListener("click", (e) => {
+					e.preventDefault();
+					applyDirectoryFilter("top-picks");
+					scrollToDirectory();
+				});
+			});
+
+			document.querySelectorAll('a[href="#open-source"]').forEach((link) => {
+				link.addEventListener("click", (e) => {
+					e.preventDefault();
+					applyDirectoryFilter("open-source");
+					scrollToDirectory();
+				});
+			});
+
+			document.querySelectorAll('a[href="#all"]').forEach((link) => {
+				link.addEventListener("click", (e) => {
+					e.preventDefault();
+					applyDirectoryFilter("all");
+					scrollToDirectory();
+				});
+			});
+
+			// Ensure category jumps from drawer or external links reveal the target section first
+			document.querySelectorAll('.mobile-nav-link[href^="#"]').forEach((link) => {
+				link.addEventListener("click", () => {
+					const href = link.getAttribute("href");
+					if (href && href !== "#top-picks" && href !== "#open-source" && href !== "#all") {
+						applyDirectoryFilter("all");
+					}
+				});
+			});
+
+			// Apply hash-based filter if someone lands directly on /#top-picks or /#open-source
+			if (window.location.hash === "#top-picks") {
+				applyDirectoryFilter("top-picks");
+				scrollToDirectory();
+			} else if (window.location.hash === "#open-source") {
+				applyDirectoryFilter("open-source");
+				scrollToDirectory();
+			}
+
+			// Floating Back-to-Top Button visibility & click
+			const backToTopBtn = document.getElementById("backToTopBtn");
+			window.addEventListener("scroll", () => {
+				if (!backToTopBtn) return;
+				const shouldShow = window.scrollY > BACK_TO_TOP_SCROLL_Y;
+				backToTopBtn.classList.toggle("opacity-0", !shouldShow);
+				backToTopBtn.classList.toggle("pointer-events-none", !shouldShow);
+				backToTopBtn.classList.toggle("translate-y-2", !shouldShow);
+			}, { passive: true });
+
+			backToTopBtn?.addEventListener("click", () => {
+				window.scrollTo({ top: 0, behavior: "smooth" });
 			});
 		</script>
 	</body>

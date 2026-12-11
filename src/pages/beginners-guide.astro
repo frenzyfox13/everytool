@@ -1,20 +1,28 @@
 ---
 /**
  * ============================================================================
- * EVERYTOOL — BEGINNERS GUIDE (/beginners-guide) WITH THEME SWITCHER
+ * EVERYTOOL — BEGINNERS GUIDE (/beginners-guide)
  * ============================================================================
- * Features the complete FMHY dual-group sidebar and theme switcher.
+ * Matches the homepage's warm Neo-Brutalist notebook paper look and shares
+ * the exact same `everytool-theme` setting so Light & Dark mode stay in sync.
+ *
+ * Sections in this file:
+ * 1. Top Sunshine Ticker Tape & Sticky Brand Header (with search -> /?q=...)
+ * 2. Desktop Left Sidebar + Responsive Mobile Slide-Out Drawer
+ * 3. Guide Content Cards (Adblocking, Fake Buttons, Browsers, Safe Extractors)
+ * 4. Right "On This Page" Quick Jump Card & Closing Footer
+ * ============================================================================
  */
 
 import tools from "../data/tools.json";
 import "../styles/global.css";
 
-// 1. EXTRACT CATEGORIES BY SECTION
+// 1. EXTRACT CATEGORIES BY SECTION (FOR SIDEBAR & MOBILE DRAWER)
 const wikiCategories = [...new Set(tools.filter((t) => t.section === "Wiki").map((t) => t.category))];
 const toolCategories = [...new Set(tools.filter((t) => t.section === "Tools").map((t) => t.category))];
 
 function toSlug(cat: string) {
-	return cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+	return cat.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
 const categoryIcons: Record<string, string> = {
@@ -44,374 +52,564 @@ const categoryIcons: Record<string, string> = {
 };
 ---
 
+<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Beginners Guide — EveryTool</title>
+		<meta name="description" content="A simple, practical guide to browsing safely, spotting fake download buttons, and getting the most out of EveryTool." />
+		<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
 
+		<!-- Restore the exact same Light / Dark mode chosen on the homepage -->
 		<script is:inline>
-			const savedMode = localStorage.getItem("everytool-mode") || "light";
-			const savedAccent = localStorage.getItem("everytool-accent") || "#c2410c";
-			if (savedMode === "dark") document.documentElement.classList.add("theme-dark");
-			if (savedMode === "amoled") document.documentElement.classList.add("theme-amoled");
-			document.documentElement.style.setProperty("--accent-color", savedAccent);
+			const savedTheme = localStorage.getItem("everytool-theme") || "light";
+			if (savedTheme === "dark") {
+				document.documentElement.classList.add("theme-dark");
+			}
 		</script>
 	</head>
 
-	<body class="bg-[var(--bg-body)] text-[var(--text-main)] font-sans antialiased selection:bg-[#fed7aa] selection:text-[#7c2d12] transition-colors duration-150">
-		<div class="min-h-screen flex">
-			
-			<!-- ============================================================= -->
-			<!-- 1. LEFT SIDEBAR (FMHY WIKI + TOOLS DUAL NAVIGATION)           -->
-			<!-- ============================================================= -->
-			<aside class="w-68 flex-shrink-0 min-h-screen bg-[var(--bg-sidebar)] border-r border-[var(--border-main)] flex flex-col justify-between sticky top-0 h-screen overflow-y-auto sidebar-scroll transition-colors duration-150">
-				<div>
-					<!-- Logo -->
-					<div class="px-6 py-4 flex items-center gap-2.5 border-b border-[var(--border-main)]">
-						<svg class="w-3.5 h-3.5 text-accent fill-current" viewBox="0 0 24 24">
-							<polygon points="5 3 19 12 5 21 5 3"/>
-						</svg>
-						<a href="/" class="font-bold text-[var(--text-main)] tracking-tight text-base hover:opacity-80 transition">
-							EveryTool
-						</a>
-					</div>
+	<body class="min-h-screen text-[var(--text-main)] transition-colors duration-200 flex flex-col">
 
-					<!-- Primary Quick Links -->
-					<div class="px-3.5 py-3 border-b border-[var(--border-main)] text-[13.5px] font-medium space-y-0.5">
-						<a href="/beginners-guide" class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-accent bg-[var(--bg-hover)] font-semibold transition">
-							<span class="text-sm">📚</span>
-							<span>Beginners Guide</span>
-						</a>
-						<a href="/#movies-tv-anime" class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-hover)] transition">
-							<span class="text-sm">📰</span>
-							<span>Posts</span>
-						</a>
-						<a href="https://github.com" target="_blank" rel="noopener" class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[var(--text-main)] hover:bg-[var(--bg-hover)] transition">
-							<span class="text-sm">💡</span>
-							<span>Contribute</span>
-						</a>
-					</div>
-
-					<!-- SECTION 1: WIKI -->
-					<div class="px-3.5 pt-4 pb-2">
-						<div class="flex items-center justify-between px-3 mb-1.5 font-bold text-[var(--text-main)] text-[13px]">
-							<span>Wiki</span>
-							<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-								<polyline points="6 9 12 15 18 9"/>
-							</svg>
-						</div>
-
-						<ul class="space-y-0.5">
-							{
-								wikiCategories.map((cat) => (
-									<li>
-										<a
-											href={`/#${toSlug(cat)}`}
-											class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[var(--text-main)] hover:text-accent hover:bg-[var(--bg-hover)] transition font-medium text-[13px]"
-										>
-											<span class="text-xs">{categoryIcons[cat] || "📁"}</span>
-											<span>{cat}</span>
-										</a>
-									</li>
-								))
-							}
-						</ul>
-					</div>
-
-					<!-- SECTION 2: TOOLS -->
-					<div class="px-3.5 pt-3 pb-5 border-t border-[var(--border-main)]">
-						<div class="flex items-center justify-between px-3 mb-1.5 font-bold text-[var(--text-main)] text-[13px]">
-							<span>Tools</span>
-							<svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-								<polyline points="6 9 12 15 18 9"/>
-							</svg>
-						</div>
-
-						<ul class="space-y-0.5">
-							{
-								toolCategories.map((cat) => (
-									<li>
-										<a
-											href={`/#${toSlug(cat)}`}
-											class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[var(--text-main)] hover:text-accent hover:bg-[var(--bg-hover)] transition font-medium text-[13px]"
-										>
-											<span class="text-xs">{categoryIcons[cat] || "🧰"}</span>
-											<span>{cat}</span>
-										</a>
-									</li>
-								))
-							}
-						</ul>
-					</div>
-				</div>
-
-				<div class="p-4 border-t border-[var(--border-main)] text-[12px] font-medium text-[var(--text-muted)]">
-					<span>⚡ {tools.length} Curated Tools</span>
-				</div>
-			</aside>
-
-			<!-- ============================================================= -->
-			<!-- 2. MAIN GUIDE CONTENT                                         -->
-			<!-- ============================================================= -->
-			<div class="flex-1 flex flex-col min-w-0">
-				
-				<!-- Top Bar -->
-				<header class="sticky top-0 z-30 bg-[var(--bg-body)]/95 backdrop-blur border-b border-[var(--border-main)] px-8 py-3 flex items-center justify-between transition-colors duration-150">
-					<div class="relative w-88">
-						<input
-							type="text"
-							placeholder="Search directory... (Ctrl K)"
-							onkeydown="if(event.key==='Enter'){window.location.href='/?q='+encodeURIComponent(this.value)}"
-							class="w-full text-sm bg-[var(--bg-input)] border border-[var(--border-main)] rounded-lg pl-9 pr-14 py-2 focus:outline-none focus:bg-[var(--bg-card)] focus:border-accent text-[var(--text-main)] transition shadow-inner placeholder:text-[var(--text-muted)]"
-						/>
-						<span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
-						<kbd class="absolute right-2.5 top-2 px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-card)] border border-[var(--border-main)] rounded shadow-xs">
-							Ctrl K
-						</kbd>
-					</div>
-
-					<div class="flex items-center gap-6 text-sm text-[var(--text-muted)] font-medium">
-						<a href="/beginners-guide" class="text-accent font-semibold flex items-center gap-1.5">
-							<span>🗂️</span> Beginners Guide
-						</a>
-						<a href="/#system-tools" class="hover:text-[var(--text-main)] flex items-center gap-1.5 transition">
-							<span>📋</span> Changelog
-						</a>
-						<a href="/#developer-tools" class="hover:text-[var(--text-main)] flex items-center gap-1.5 transition">
-							<span>🛠️</span> Tools <span class="text-[10px]">▾</span>
-						</a>
-
-						<div class="flex items-center gap-3.5 pl-4 border-l border-[var(--border-main)]">
-							
-							<!-- Theme Palette Trigger & Floating Dropdown -->
-							<div class="relative">
-								<button
-									id="themeMenuBtn"
-									type="button"
-									class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-base transition cursor-pointer"
-									title="Customize Appearance & Theme"
-								>
-									🎨
-								</button>
-
-								<div
-									id="themeDropdown"
-									class="absolute right-0 top-full mt-2.5 w-64 bg-[var(--bg-card)] border border-[var(--border-main)] rounded-2xl shadow-2xl p-4 hidden z-50 text-xs"
-								>
-									<div class="absolute -top-1.5 right-3 w-3 h-3 bg-[var(--bg-card)] border-t border-l border-[var(--border-main)] rotate-45"></div>
-
-									<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-										Appearance
-									</div>
-
-									<div class="space-y-1 mb-4">
-										<button type="button" data-mode="light" class="theme-mode-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-[var(--bg-hover)] transition font-medium cursor-pointer">
-											<span class="flex items-center gap-2.5"><span class="text-amber-500 text-sm">☀️</span><span>Light</span></span>
-											<span class="mode-check text-accent font-bold text-sm hidden">✓</span>
-										</button>
-										<button type="button" data-mode="dark" class="theme-mode-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-[var(--bg-hover)] transition font-medium cursor-pointer">
-											<span class="flex items-center gap-2.5"><span class="text-indigo-400 text-sm">🌙</span><span>Dark</span></span>
-											<span class="mode-check text-accent font-bold text-sm hidden">✓</span>
-										</button>
-										<button type="button" data-mode="amoled" class="theme-mode-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-[var(--bg-hover)] transition font-medium cursor-pointer">
-											<span class="flex items-center gap-2.5"><span class="text-slate-300 text-sm">🌚</span><span>AMOLED</span></span>
-											<span class="mode-check text-accent font-bold text-sm hidden">✓</span>
-										</button>
-									</div>
-
-									<div class="pt-3 border-t border-[var(--border-subtle)]">
-										<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Color Themes</div>
-										<div class="flex items-center justify-between px-1">
-											<button type="button" data-accent="#3b82f6" class="accent-btn w-5 h-5 rounded-full bg-blue-500 hover:scale-125 transition cursor-pointer" title="Blue"></button>
-											<button type="button" data-accent="#06b6d4" class="accent-btn w-5 h-5 rounded-full bg-cyan-500 hover:scale-125 transition cursor-pointer" title="Cyan"></button>
-											<button type="button" data-accent="#c2410c" class="accent-btn w-5 h-5 rounded-full bg-orange-600 hover:scale-125 transition cursor-pointer" title="Coral"></button>
-											<button type="button" data-accent="#f43f5e" class="accent-btn w-5 h-5 rounded-full bg-rose-500 hover:scale-125 transition cursor-pointer" title="Rose"></button>
-											<button type="button" data-accent="#10b981" class="accent-btn w-5 h-5 rounded-full bg-emerald-500 hover:scale-125 transition cursor-pointer" title="Emerald"></button>
-											<button type="button" data-accent="#f59e0b" class="accent-btn w-5 h-5 rounded-full bg-amber-500 hover:scale-125 transition cursor-pointer" title="Amber"></button>
-											<button type="button" data-accent="#8b5cf6" class="accent-btn w-5 h-5 rounded-full bg-purple-500 hover:scale-125 transition cursor-pointer" title="Purple"></button>
-										</div>
-									</div>
-								</div>
-							</div>
-
-							<a href="https://github.com" target="_blank" rel="noopener" class="hover:text-[var(--text-main)] text-base" title="GitHub">
-								<svg class="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
-							</a>
-						</div>
-					</div>
-				</header>
-
-				<!-- Center Content -->
-				<div class="flex-1 max-w-[1240px] w-full mx-auto px-8 py-10 grid grid-cols-1 xl:grid-cols-12 gap-10">
-					<main class="xl:col-span-9 space-y-12">
-						<div class="border-b border-[var(--border-main)] pb-6">
-							<div class="inline-flex items-center gap-2 px-3 py-1 mb-3 rounded-full bg-[var(--bg-hover)] text-xs font-semibold text-accent">
-								<span>🧭 Essential First Steps</span>
-							</div>
-							<h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-main)] mb-3">
-								Beginners Guide
-							</h1>
-							<p class="text-[var(--text-muted)] text-[15.5px] leading-relaxed max-w-2xl">
-								A simple, practical guide on how to safely navigate the web, spot deceptive download buttons, protect your privacy, and get the most out of EveryTool.
-							</p>
-						</div>
-
-						<section id="adblocking" class="scroll-mt-24 space-y-4">
-							<h2 class="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5 pb-2 border-b border-[var(--border-main)]">
-								<span>🛡️</span>
-								<span>Adblocking & Popups</span>
-							</h2>
-							
-							<div class="p-4.5 rounded-xl bg-[var(--tip-bg)] border border-[var(--tip-border)] text-sm space-y-1 shadow-sm">
-								<div class="font-bold uppercase tracking-wider text-xs text-[var(--tip-text)]">💡 Golden Rule</div>
-								<p class="text-[var(--text-main)] leading-relaxed text-[14.5px]">
-									Never browse the free web without an adblocker. Deceptive ads often disguise themselves as fake "Download" buttons or spam you with malicious redirect popups.
-								</p>
-							</div>
-
-							<div class="text-[15px] leading-relaxed text-[var(--text-main)] space-y-3">
-								<p>
-									For desktop browsers, we strongly recommend <a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener" class="font-bold text-accent hover:underline">uBlock Origin (uBO)</a>. It is completely open-source, uses minimal RAM, and blocks deceptive tracking scripts before they can load.
-								</p>
-								<ul class="list-disc list-inside space-y-2 pl-2">
-									<li><strong>Desktop:</strong> Install <a href="https://ublockorigin.com/" target="_blank" rel="noopener" class="text-accent font-semibold hover:underline">uBlock Origin</a> on Firefox, Brave, or Chrome.</li>
-									<li><strong>Mobile (Android):</strong> Use Firefox with uBlock Origin extension or Brave browser.</li>
-									<li><strong>Mobile (iOS):</strong> Use Brave browser or Safari with AdGuard / wBlock.</li>
-								</ul>
-							</div>
-						</section>
-
-						<section id="antivirus" class="scroll-mt-24 space-y-4">
-							<h2 class="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5 pb-2 border-b border-[var(--border-main)]">
-								<span>🦠</span>
-								<span>Antivirus & Avoiding Fake Buttons</span>
-							</h2>
-
-							<div class="text-[15px] leading-relaxed text-[var(--text-main)] space-y-3">
-								<p>How can you safely determine if a download is safe?</p>
-								<ul class="list-disc list-inside space-y-2.5 pl-2">
-									<li><strong>Spotting Fake Buttons:</strong> Real download links are usually simple, subtle text buttons. Huge, flashing green or red "START DOWNLOAD" buttons are almost always third-party advertisements!</li>
-									<li><strong>Scan before opening:</strong> Always upload suspicious files or links to <a href="https://www.virustotal.com/" target="_blank" rel="noopener" class="font-bold text-accent hover:underline">VirusTotal</a>. It checks the file against 70+ antivirus engines in seconds.</li>
-									<li><strong>Built-in Protection:</strong> On Windows 10/11, Windows Defender provides excellent baseline protection when paired with a good adblocker.</li>
-								</ul>
-							</div>
-						</section>
-
-						<section id="browsers" class="scroll-mt-24 space-y-4">
-							<h2 class="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5 pb-2 border-b border-[var(--border-main)]">
-								<span>🌐</span>
-								<span>Recommended Web Browsers</span>
-							</h2>
-
-							<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-								<div class="p-4 rounded-xl bg-[var(--bg-hover)] border border-[var(--border-main)]">
-									<div class="font-bold text-[var(--text-main)] text-base mb-1">🦊 Mozilla Firefox</div>
-									<p class="text-xs text-[var(--text-muted)] leading-relaxed mb-2">The premier choice for privacy and powerful adblocking. Supports full Manifest V2 extensions like uBlock Origin without limitations.</p>
-									<a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener" class="text-xs font-semibold text-accent hover:underline">Download Firefox &rarr;</a>
-								</div>
-
-								<div class="p-4 rounded-xl bg-[var(--bg-hover)] border border-[var(--border-main)]">
-									<div class="font-bold text-[var(--text-main)] text-base mb-1">🦁 Brave Browser</div>
-									<p class="text-xs text-[var(--text-muted)] leading-relaxed mb-2">Chromium-based browser with aggressive built-in tracker and adblocking shields right out of the box. Fast and zero-setup.</p>
-									<a href="https://brave.com/" target="_blank" rel="noopener" class="text-xs font-semibold text-accent hover:underline">Download Brave &rarr;</a>
-								</div>
-							</div>
-						</section>
-
-						<section id="archives" class="scroll-mt-24 space-y-4">
-							<h2 class="text-2xl font-bold text-[var(--text-main)] flex items-center gap-2.5 pb-2 border-b border-[var(--border-main)]">
-								<span>🗜️</span>
-								<span>Safe File Extraction</span>
-							</h2>
-
-							<p class="text-[15px] leading-relaxed text-[var(--text-main)]">When downloading compressed archives (`.zip`, `.7z`, `.rar`, `.tar`), avoid adware-packed extractors like WinRAR trial popups. Use trusted, open-source extractors:</p>
-
-							<ul class="list-disc list-inside space-y-2 pl-2 text-[15px] text-[var(--text-main)]">
-								<li><a href="https://www.7-zip.org/" target="_blank" rel="noopener" class="font-bold text-accent hover:underline">7-Zip</a> — The lightweight gold standard for Windows. 100% free and open-source.</li>
-								<li><a href="https://peazip.github.io/" target="_blank" rel="noopener" class="font-bold text-accent hover:underline">PeaZip</a> — Modern, beautiful cross-platform archive manager for Windows, Linux, and macOS.</li>
-							</ul>
-						</section>
-					</main>
-
-					<aside class="hidden xl:block xl:col-span-3 sticky top-20 h-[calc(100vh-5rem)]">
-						<div class="font-bold text-[var(--text-main)] mb-3.5 text-sm">On this page</div>
-						<ul class="space-y-2.5 text-[var(--text-muted)] border-l border-[var(--border-main)] pl-3.5 text-[13.5px]">
-							<li><a href="#adblocking" class="hover:text-accent transition block py-0.5">Adblocking & Popups</a></li>
-							<li><a href="#antivirus" class="hover:text-accent transition block py-0.5">Antivirus & File Safety</a></li>
-							<li><a href="#browsers" class="hover:text-accent transition block py-0.5">Recommended Browsers</a></li>
-							<li><a href="#archives" class="hover:text-accent transition block py-0.5">Safe File Extraction</a></li>
-						</ul>
-					</aside>
-				</div>
+		<!-- ===================================================================== -->
+		<!-- 1. TOP ANNOUNCEMENT TICKER TAPE (Matches Homepage)                    -->
+		<!-- ===================================================================== -->
+		<!-- Where to customize: Update the safety tips or ticker text below.      -->
+		<div class="w-full bg-[var(--ticker-bg)] text-[var(--ticker-text)] border-b-[2.5px] border-[var(--border-neo)] font-bold text-xs uppercase tracking-wide py-2 overflow-hidden relative select-none">
+			<div class="animate-marquee whitespace-nowrap flex items-center gap-8">
+				<span>★ GOLDEN RULE: ALWAYS BROWSE WITH AN ADBLOCKER LIKE UBLOCK ORIGIN</span>
+				<span>★ LOOK FOR ⭐ ON COMMUNITY-TRUSTED PICKS ACROSS {tools.length.toLocaleString()} TOOLS</span>
+				<span>★ AVOID FLASHING "DOWNLOAD" ADS — REAL LINKS ARE CLEAN & SIMPLE</span>
+				<span>★ SCAN UNKNOWN FILES ON VIRUSTOTAL BEFORE OPENING</span>
+				<!-- Duplicate for continuous infinite scroll loop -->
+				<span>★ GOLDEN RULE: ALWAYS BROWSE WITH AN ADBLOCKER LIKE UBLOCK ORIGIN</span>
+				<span>★ LOOK FOR ⭐ ON COMMUNITY-TRUSTED PICKS ACROSS {tools.length.toLocaleString()} TOOLS</span>
+				<span>★ AVOID FLASHING "DOWNLOAD" ADS — REAL LINKS ARE CLEAN & SIMPLE</span>
 			</div>
 		</div>
 
+		<!-- ===================================================================== -->
+		<!-- 2. STICKY MAIN HEADER (Same Brand, Search & Controls as Homepage)     -->
+		<!-- ===================================================================== -->
+		<!-- Where to customize: Edit header links or search prompt text below.    -->
+		<header class="sticky top-0 z-40 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b-[2.5px] border-[var(--border-neo)] px-4 sm:px-8 py-3.5 transition-colors">
+			<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+
+				<!-- Left: Brand Logo & Navigation Links -->
+				<div class="w-full md:w-auto flex items-center justify-between gap-3">
+					<div class="flex items-center gap-3">
+						<a href="/" class="flex items-center gap-2 group flex-shrink-0">
+							<div class="w-10 h-10 rounded-xl bg-[#38bdf8] border-[2.5px] border-[var(--border-neo)] shadow-[3px_3px_0px_var(--shadow-neo)] flex items-center justify-center text-xl group-hover:rotate-6 transition-transform">
+								😲
+							</div>
+							<div class="flex flex-col">
+								<span class="font-heading font-extrabold text-2xl tracking-tight leading-none text-[var(--text-main)]">
+									everytool<span class="text-[#ffc700] text-3xl leading-none">.</span>
+								</span>
+								<span class="text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase mt-0.5">
+									The Curated Web
+								</span>
+							</div>
+						</a>
+
+						<nav class="hidden lg:flex items-center gap-1.5 ml-4 pl-4 border-l-2 border-[var(--border-neo)]/30 text-xs font-bold">
+							<a href="/#categories-section" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-card)] border border-transparent hover:border-[var(--border-neo)] transition">Categories</a>
+							<a href="/#top-picks" class="px-3 py-1.5 rounded-lg hover:bg-[var(--bg-card)] border border-transparent hover:border-[var(--border-neo)] transition">Top Picks</a>
+							<a href="/beginners-guide" class="px-3 py-1.5 rounded-lg bg-[#ffc700] text-black border border-[var(--border-neo)] shadow-[2px_2px_0px_var(--shadow-neo)] transition">Beginners Guide</a>
+						</nav>
+					</div>
+
+					<!-- Mobile Right Controls -->
+					<div class="flex md:hidden items-center gap-2">
+						<button
+							type="button"
+							class="theme-toggle-btn neo-btn bg-[var(--bg-card)] p-2 text-sm flex-shrink-0"
+							title="Toggle Light / Dark Mode"
+						>
+							<span class="themeIconDisplay">☀️</span>
+						</button>
+
+						<a
+							href="/"
+							class="neo-btn bg-[#fed7aa] text-black px-2.5 py-1.5 text-xs font-bold flex-shrink-0"
+							title="Back to Home"
+						>
+							🏠 Home
+						</a>
+
+						<button
+							type="button"
+							class="menu-toggle-btn neo-btn bg-[#ffc700] hover:bg-[#fde047] text-black p-2 flex items-center justify-center cursor-pointer shadow-[2px_2px_0px_var(--shadow-neo)] flex-shrink-0"
+							aria-label="Open directory navigation menu"
+							title="Open directory menu"
+						>
+							<svg class="w-5 h-5 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+								<line x1="3" y1="6" x2="21" y2="6"></line>
+								<line x1="3" y1="12" x2="21" y2="12"></line>
+								<line x1="3" y1="18" x2="21" y2="18"></line>
+							</svg>
+						</button>
+					</div>
+				</div>
+
+				<!-- Right: Search Form (submits directly to /?q=...) + Desktop Buttons -->
+				<div class="w-full md:w-auto flex-1 max-w-2xl flex items-center gap-2.5">
+					<form action="/" method="get" class="relative w-full flex items-center bg-[var(--bg-card)] border-[2.5px] border-[var(--border-neo)] shadow-[3px_3px_0px_var(--shadow-neo)] rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#ffc700] transition">
+						<input
+							id="guideSearchInput"
+							type="text"
+							name="q"
+							placeholder={`Search ${tools.length.toLocaleString()} tools & press Enter...`}
+							autocomplete="off"
+							class="w-full bg-transparent px-3.5 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:outline-none font-semibold"
+						/>
+						<button
+							type="submit"
+							class="px-3.5 py-2.5 bg-[var(--text-main)] text-[var(--bg-card)] hover:opacity-90 transition flex items-center justify-center cursor-pointer"
+							title="Search EveryTool directory"
+						>
+							🔍
+						</button>
+					</form>
+
+					<div class="hidden md:flex items-center gap-2 flex-shrink-0">
+						<button
+							type="button"
+							class="theme-toggle-btn neo-btn bg-[var(--bg-card)] p-2.5 text-base flex-shrink-0"
+							title="Toggle Light / Dark Mode"
+						>
+							<span class="themeIconDisplay">☀️</span>
+						</button>
+
+						<a
+							href="https://github.com/frenzyfox13/everytool"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="neo-btn bg-[var(--bg-card)] px-3 py-2 text-xs font-bold flex-shrink-0"
+							title="EveryTool on GitHub"
+						>
+							⭐ GitHub
+						</a>
+
+						<button
+							type="button"
+							class="menu-toggle-btn neo-btn bg-[#ffc700] hover:bg-[#fde047] text-black p-2.5 text-sm flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_var(--shadow-neo)] flex-shrink-0"
+							title="Open directory menu"
+						>
+							<svg class="w-4 h-4 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+								<line x1="3" y1="6" x2="21" y2="6"></line>
+								<line x1="3" y1="12" x2="21" y2="12"></line>
+								<line x1="3" y1="18" x2="21" y2="18"></line>
+							</svg>
+							<span class="text-xs font-bold">Menu</span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<!-- ===================================================================== -->
+		<!-- 3. MAIN PAGE LAYOUT (Left Quick Sidebar + Guide Cards + Right TOC)    -->
+		<!-- ===================================================================== -->
+		<div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+			<!-- LEFT SIDEBAR (Desktop only; phones use the slide-out drawer) -->
+			<aside class="hidden lg:block lg:col-span-3">
+				<div class="neo-card p-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto custom-scroll space-y-4">
+					<div class="space-y-1 text-xs font-bold pb-3 border-b-2 border-[var(--border-neo)]/20">
+						<a href="/" class="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+							<span>🏠</span>
+							<span>Back to Directory</span>
+						</a>
+						<a href="/beginners-guide" class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#fef08a] text-black border border-[var(--border-neo)]">
+							<span>📚</span>
+							<span>Beginners Guide</span>
+						</a>
+						<a href="https://github.com/frenzyfox13/everytool" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+							<span class="flex items-center gap-2"><span>💡</span><span>Contribute</span></span>
+							<span class="text-[10px] opacity-60">↗</span>
+						</a>
+					</div>
+
+					<!-- Wiki Quick Links -->
+					<div>
+						<div class="px-2 mb-1.5 font-heading font-extrabold text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+							Wiki Sections
+						</div>
+						<ul class="space-y-0.5 text-xs font-bold">
+							{wikiCategories.map((cat) => (
+								<li>
+									<a
+										href={`/#${toSlug(cat)}`}
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] text-[var(--text-main)] hover:text-amber-500 transition"
+									>
+										<span>{categoryIcons[cat] || "📁"}</span>
+										<span class="truncate">{cat}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					<!-- Tools Quick Links -->
+					<div class="pt-3 border-t-2 border-[var(--border-neo)]/20">
+						<div class="px-2 mb-1.5 font-heading font-extrabold text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+							Tools Sections
+						</div>
+						<ul class="space-y-0.5 text-xs font-bold">
+							{toolCategories.map((cat) => (
+								<li>
+									<a
+										href={`/#${toSlug(cat)}`}
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] text-[var(--text-main)] hover:text-emerald-500 transition"
+									>
+										<span>{categoryIcons[cat] || "🧰"}</span>
+										<span class="truncate">{cat}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</aside>
+
+			<!-- CENTER GUIDE CONTENT -->
+			<!-- Where to customize: Add new safety sections or tips inside <main>. -->
+			<main class="lg:col-span-9 xl:col-span-6 space-y-6">
+
+				<!-- Intro Hero Card -->
+				<div class="neo-card p-6 sm:p-8 bg-[var(--bg-card)]">
+					<div class="inline-flex items-center gap-2 neo-pill bg-[#fed7aa] text-black mb-4">
+						<span>🧭</span>
+						<span>Essential First Steps</span>
+					</div>
+					<h1 class="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight text-[var(--text-main)] mb-3">
+						Beginners Guide
+					</h1>
+					<p class="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+						A warm, practical starting point to help you browse the open web safely, spot fake download buttons, protect your privacy, and feel right at home using EveryTool.
+					</p>
+				</div>
+
+				<!-- Section 1: Adblocking & Popups -->
+				<section id="adblocking" class="neo-card p-6 scroll-mt-24 space-y-4">
+					<h2 class="font-heading font-extrabold text-2xl text-[var(--text-main)] flex items-center gap-2.5 pb-3 border-b-2 border-[var(--border-neo)]/20">
+						<span>🛡️</span>
+						<span>Adblocking &amp; Popups</span>
+					</h2>
+
+					<div class="p-4 rounded-xl bg-[#fef9c3] dark:bg-[#292524] border-2 border-[var(--border-neo)] text-sm space-y-1.5">
+						<div class="font-extrabold uppercase tracking-wider text-xs text-amber-800 dark:text-amber-300">
+							💡 Golden Rule
+						</div>
+						<p class="text-[var(--text-main)] leading-relaxed text-xs sm:text-sm font-medium">
+							Never browse free websites without a trusted adblocker. Sneaky ads often pretend to be "Download" buttons or open unwanted redirect tabs.
+						</p>
+					</div>
+
+					<div class="text-sm leading-relaxed text-[var(--text-main)] space-y-3">
+						<p>
+							For desktop browsers, we warmly recommend
+							<a href="https://github.com/gorhill/uBlock" target="_blank" rel="noopener noreferrer" class="font-bold underline decoration-2 decoration-[#ffc700] hover:text-amber-500">uBlock Origin (uBO)</a>.
+							It is free, open-source, light on memory, and stops deceptive scripts before they even load.
+						</p>
+						<ul class="space-y-2 text-xs sm:text-sm text-[var(--text-muted)]">
+							<li class="flex items-start gap-2">
+								<span>💻</span>
+								<span><strong class="text-[var(--text-main)]">Desktop:</strong> Install <a href="https://ublockorigin.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[var(--text-main)] hover:text-amber-500">uBlock Origin</a> on Firefox, Brave, or Chrome (uBO Lite).</span>
+							</li>
+							<li class="flex items-start gap-2">
+								<span>🤖</span>
+								<span><strong class="text-[var(--text-main)]">Android:</strong> Use Firefox with the uBlock Origin add-on, or use Brave Browser.</span>
+							</li>
+							<li class="flex items-start gap-2">
+								<span>📱</span>
+								<span><strong class="text-[var(--text-main)]">iPhone / iPad:</strong> Use Brave Browser or Safari with AdGuard / wBlock.</span>
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<!-- Section 2: Antivirus & Avoiding Fake Buttons -->
+				<section id="antivirus" class="neo-card p-6 scroll-mt-24 space-y-4">
+					<h2 class="font-heading font-extrabold text-2xl text-[var(--text-main)] flex items-center gap-2.5 pb-3 border-b-2 border-[var(--border-neo)]/20">
+						<span>🦠</span>
+						<span>Antivirus &amp; Avoiding Fake Buttons</span>
+					</h2>
+
+					<div class="text-sm leading-relaxed text-[var(--text-main)] space-y-3">
+						<p class="text-[var(--text-muted)]">Simple habits that keep your device safe every time you download something:</p>
+						<ul class="space-y-2.5 text-xs sm:text-sm text-[var(--text-muted)]">
+							<li class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-neo)]/30">
+								<strong class="text-[var(--text-main)]">Spotting Fake Buttons:</strong> Real download links are usually plain, quiet text links. Giant flashing "FAST DOWNLOAD" banners are almost always ads.
+							</li>
+							<li class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-neo)]/30">
+								<strong class="text-[var(--text-main)]">Scan Before Opening:</strong> Whenever you're unsure about a file or link, check it first on
+								<a href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[var(--text-main)] hover:text-amber-500">VirusTotal</a>
+								to scan it across 70+ security engines in seconds.
+							</li>
+							<li class="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-neo)]/30">
+								<strong class="text-[var(--text-main)]">Built-in Protection:</strong> On Windows 10 and 11, built-in Windows Defender does a great job alongside a good adblocker—you don't need pushy paid antivirus apps.
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<!-- Section 3: Recommended Web Browsers -->
+				<section id="browsers" class="neo-card p-6 scroll-mt-24 space-y-4">
+					<h2 class="font-heading font-extrabold text-2xl text-[var(--text-main)] flex items-center gap-2.5 pb-3 border-b-2 border-[var(--border-neo)]/20">
+						<span>🌐</span>
+						<span>Recommended Web Browsers</span>
+					</h2>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div class="neo-card-interactive p-4 bg-[var(--bg-canvas)] flex flex-col justify-between gap-3">
+							<div>
+								<div class="font-heading font-extrabold text-[var(--text-main)] text-base mb-1">🦊 Mozilla Firefox</div>
+								<p class="text-xs text-[var(--text-muted)] leading-relaxed">
+									The top choice for privacy and full extension support, running uBlock Origin at full strength without limits.
+								</p>
+							</div>
+							<a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#fed7aa] text-black px-3 py-1.5 text-xs self-start">
+								Download Firefox →
+							</a>
+						</div>
+
+						<div class="neo-card-interactive p-4 bg-[var(--bg-canvas)] flex flex-col justify-between gap-3">
+							<div>
+								<div class="font-heading font-extrabold text-[var(--text-main)] text-base mb-1">🦁 Brave Browser</div>
+								<p class="text-xs text-[var(--text-muted)] leading-relaxed">
+									Fast Chromium-based browser with strong ad and tracker shields built right in, ready out of the box.
+								</p>
+							</div>
+							<a href="https://brave.com/" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#bbf7d0] text-black px-3 py-1.5 text-xs self-start">
+								Download Brave →
+							</a>
+						</div>
+					</div>
+				</section>
+
+				<!-- Section 4: Safe File Extraction -->
+				<section id="archives" class="neo-card p-6 scroll-mt-24 space-y-4">
+					<h2 class="font-heading font-extrabold text-2xl text-[var(--text-main)] flex items-center gap-2.5 pb-3 border-b-2 border-[var(--border-neo)]/20">
+						<span>🗜️</span>
+						<span>Safe File Extraction</span>
+					</h2>
+
+					<p class="text-xs sm:text-sm leading-relaxed text-[var(--text-muted)]">
+						When opening compressed archives (<code class="px-1.5 py-0.5 rounded bg-[var(--bg-card-alt)] text-[var(--text-main)] font-mono text-xs">.zip</code>, <code class="px-1.5 py-0.5 rounded bg-[var(--bg-card-alt)] text-[var(--text-main)] font-mono text-xs">.7z</code>, <code class="px-1.5 py-0.5 rounded bg-[var(--bg-card-alt)] text-[var(--text-main)] font-mono text-xs">.rar</code>), skip nagging trial popups and use clean, open-source tools:
+					</p>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+						<a href="https://www.7-zip.org/" target="_blank" rel="noopener noreferrer" class="neo-card-interactive p-3.5 bg-[var(--bg-canvas)] block">
+							<div class="font-heading font-extrabold text-[var(--text-main)] mb-0.5">📦 7-Zip ↗</div>
+							<p class="text-xs text-[var(--text-muted)]">Lightweight, 100% free &amp; open-source classic for Windows.</p>
+						</a>
+						<a href="https://peazip.github.io/" target="_blank" rel="noopener noreferrer" class="neo-card-interactive p-3.5 bg-[var(--bg-canvas)] block">
+							<div class="font-heading font-extrabold text-[var(--text-main)] mb-0.5">✨ PeaZip ↗</div>
+							<p class="text-xs text-[var(--text-muted)]">Modern, friendly archive manager for Windows, macOS &amp; Linux.</p>
+						</a>
+					</div>
+				</section>
+			</main>
+
+			<!-- RIGHT SIDEBAR: ON THIS PAGE QUICK LINKS -->
+			<aside class="hidden xl:block xl:col-span-3">
+				<div class="neo-card p-4 sticky top-24 space-y-3">
+					<div class="font-heading font-extrabold text-xs uppercase tracking-wider text-[var(--text-muted)]">
+						On This Page
+					</div>
+					<ul class="space-y-1.5 text-xs font-bold">
+						<li><a href="#adblocking" class="block px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">🛡️ Adblocking &amp; Popups</a></li>
+						<li><a href="#antivirus" class="block px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">🦠 Antivirus &amp; File Safety</a></li>
+						<li><a href="#browsers" class="block px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">🌐 Recommended Browsers</a></li>
+						<li><a href="#archives" class="block px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">🗜️ Safe File Extraction</a></li>
+					</ul>
+					<div class="pt-3 border-t-2 border-[var(--border-neo)]/20">
+						<a href="/" class="neo-btn w-full bg-[#ffc700] text-black py-2 text-xs">
+							Explore {tools.length.toLocaleString()} Tools →
+						</a>
+					</div>
+				</div>
+			</aside>
+		</div>
+
+		<!-- ===================================================================== -->
+		<!-- 4. CLOSING FOOTER (Matches Homepage)                                  -->
+		<!-- ===================================================================== -->
+		<footer class="border-t-[2.5px] border-[var(--border-neo)] bg-[var(--bg-card)] py-8 px-4 sm:px-8 mt-8">
+			<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+				<div class="space-y-1.5">
+					<div class="flex items-center gap-2">
+						<span class="text-xl" aria-hidden="true">😲</span>
+						<span class="font-heading font-extrabold text-lg text-[var(--text-main)]">
+							everytool<span class="text-[#ffc700]">.</span>
+						</span>
+						<span class="neo-pill bg-[#fef08a] text-black text-[10px]">
+							{tools.length.toLocaleString()} free picks
+						</span>
+					</div>
+					<p class="text-xs text-[var(--text-muted)] max-w-md leading-relaxed">
+						A cozy, zero-tracker directory of free tools and open knowledge, lovingly inspired by the FMHY community.
+					</p>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+					<a href="/" class="neo-btn bg-[var(--bg-canvas)] text-[var(--text-main)] px-3 py-1.5">
+						🏠 Directory Home
+					</a>
+					<a href="/#top-picks" class="neo-btn bg-[var(--bg-canvas)] text-[var(--text-main)] px-3 py-1.5">
+						⭐ Top Picks
+					</a>
+					<a href="https://github.com/frenzyfox13/everytool/issues/new" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#fed7aa] text-black px-3 py-1.5">
+						💡 Suggest a Tool ↗
+					</a>
+					<a href="https://github.com/frenzyfox13/everytool" target="_blank" rel="noopener noreferrer" class="neo-btn bg-[#ffc700] text-black px-3 py-1.5">
+						⭐ GitHub ↗
+					</a>
+				</div>
+			</div>
+		</footer>
+
+		<!-- ===================================================================== -->
+		<!-- 5. MOBILE SLIDE-OUT MENU DRAWER (Matches Homepage)                    -->
+		<!-- ===================================================================== -->
+		<div
+			id="mobileMenuOverlay"
+			class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-300"
+			aria-hidden="true"
+		></div>
+
+		<aside
+			id="mobileDrawer"
+			class="fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-[var(--bg-card)] border-l-[3px] border-[var(--border-neo)] shadow-[-8px_0px_0px_var(--shadow-neo)] z-50 flex flex-col justify-between overflow-y-auto custom-scroll transform translate-x-full transition-transform duration-300 ease-in-out"
+			aria-label="Mobile Navigation Menu"
+		>
+			<div>
+				<div class="p-4 border-b-2 border-[var(--border-neo)] bg-[var(--bg-canvas)] flex items-center justify-between sticky top-0 z-10">
+					<a href="/" class="mobile-nav-link flex items-center gap-2">
+						<div class="w-8 h-8 rounded-lg bg-[#38bdf8] border-2 border-[var(--border-neo)] shadow-[2px_2px_0px_var(--shadow-neo)] flex items-center justify-center text-base">
+							😲
+						</div>
+						<span class="font-heading font-extrabold text-lg text-[var(--text-main)]">
+							EveryTool<span class="text-[#ffc700]">.</span>
+						</span>
+					</a>
+					<button
+						id="mobileMenuCloseBtn"
+						type="button"
+						class="neo-btn bg-[var(--bg-card)] p-1.5 text-sm hover:bg-[#fda4af] transition cursor-pointer"
+						aria-label="Close menu"
+					>
+						✕
+					</button>
+				</div>
+
+				<div class="p-3 border-b-2 border-[var(--border-neo)]/20 space-y-1 text-xs font-bold">
+					<a href="/" class="mobile-nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+						<span>🏠</span><span>EveryTool Home</span>
+					</a>
+					<a href="/beginners-guide" class="mobile-nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#fef08a] text-black">
+						<span>📚</span><span>Beginners Guide</span>
+					</a>
+					<a href="/#top-picks" class="mobile-nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+						<span>⭐</span><span>Top Picks</span>
+					</a>
+					<a href="https://github.com/frenzyfox13/everytool" target="_blank" rel="noopener noreferrer" class="mobile-nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+						<span>💡</span><span>Contribute</span><span class="text-[10px] opacity-60 ml-auto">↗</span>
+					</a>
+				</div>
+
+				<div class="p-3 border-b-2 border-[var(--border-neo)]/20">
+					<div class="px-2 mb-2 font-heading font-extrabold text-xs uppercase tracking-wider text-[var(--text-muted)]">
+						Wiki ({wikiCategories.length})
+					</div>
+					<ul class="space-y-0.5 text-xs font-bold">
+						{wikiCategories.map((cat) => (
+							<li>
+								<a href={`/#${toSlug(cat)}`} class="mobile-nav-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+									<span>{categoryIcons[cat] || "📁"}</span>
+									<span class="truncate">{cat}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<div class="p-3">
+					<div class="px-2 mb-2 font-heading font-extrabold text-xs uppercase tracking-wider text-[var(--text-muted)]">
+						Tools ({toolCategories.length})
+					</div>
+					<ul class="space-y-0.5 text-xs font-bold">
+						{toolCategories.map((cat) => (
+							<li>
+								<a href={`/#${toSlug(cat)}`} class="mobile-nav-link flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--bg-card-alt)] transition">
+									<span>{categoryIcons[cat] || "🧰"}</span>
+									<span class="truncate">{cat}</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+
+			<div class="p-4 border-t-2 border-[var(--border-neo)] bg-[var(--bg-canvas)] sticky bottom-0 z-10 flex items-center justify-between text-xs font-bold">
+				<span class="text-amber-500">⚡ {tools.length.toLocaleString()} Curated Tools</span>
+				<a href="/" class="mobile-nav-link text-[10px] underline text-[var(--text-muted)]">Home</a>
+			</div>
+		</aside>
+
+		<!-- ===================================================================== -->
+		<!-- 6. CLIENT-SIDE SCRIPT (Synced Theme Toggle & Mobile Drawer)           -->
+		<!-- ===================================================================== -->
 		<script>
-			const themeMenuBtn = document.getElementById("themeMenuBtn");
-			const themeDropdown = document.getElementById("themeDropdown");
-			const modeButtons = document.querySelectorAll(".theme-mode-option");
-			const accentButtons = document.querySelectorAll(".accent-btn");
+			// Sync Light / Dark theme using the shared `everytool-theme` key
+			const themeToggleButtons = document.querySelectorAll(".theme-toggle-btn");
+			const themeIconDisplays = document.querySelectorAll(".themeIconDisplay");
 
-			themeMenuBtn?.addEventListener("click", (e) => {
-				e.stopPropagation();
-				themeDropdown.classList.toggle("hidden");
-				updateActiveThemeIndicators();
-			});
-
-			document.addEventListener("click", (e) => {
-				if (!themeDropdown.contains(e.target) && e.target !== themeMenuBtn) {
-					themeDropdown.classList.add("hidden");
-				}
-			});
-
-			function updateActiveThemeIndicators() {
-				const currentMode = localStorage.getItem("everytool-mode") || "light";
-				const currentAccent = localStorage.getItem("everytool-accent") || "#c2410c";
-
-				modeButtons.forEach((btn) => {
-					const mode = btn.getAttribute("data-mode");
-					const check = btn.querySelector(".mode-check");
-					if (mode === currentMode) {
-						check.classList.remove("hidden");
-					} else {
-						check.classList.add("hidden");
-					}
-				});
-
-				accentButtons.forEach((btn) => {
-					const color = btn.getAttribute("data-accent");
-					if (color === currentAccent) {
-						btn.classList.add("ring-2", "ring-offset-2", "ring-accent");
-					} else {
-						btn.classList.remove("ring-2", "ring-offset-2", "ring-accent");
-					}
+			function syncThemeUI() {
+				const isDark = document.documentElement.classList.contains("theme-dark");
+				themeIconDisplays.forEach((icon) => {
+					icon.textContent = isDark ? "🌙" : "☀️";
 				});
 			}
 
-			modeButtons.forEach((btn) => {
+			themeToggleButtons.forEach((btn) => {
 				btn.addEventListener("click", () => {
-					const mode = btn.getAttribute("data-mode");
-					document.documentElement.classList.remove("theme-dark", "theme-amoled");
-
-					if (mode === "dark") {
-						document.documentElement.classList.add("theme-dark");
-					} else if (mode === "amoled") {
-						document.documentElement.classList.add("theme-amoled");
-					}
-
-					localStorage.setItem("everytool-mode", mode);
-					updateActiveThemeIndicators();
+					const isDark = document.documentElement.classList.toggle("theme-dark");
+					localStorage.setItem("everytool-theme", isDark ? "dark" : "light");
+					syncThemeUI();
 				});
 			});
 
-			accentButtons.forEach((btn) => {
-				btn.addEventListener("click", () => {
-					const color = btn.getAttribute("data-accent");
-					document.documentElement.style.setProperty("--accent-color", color);
-					localStorage.setItem("everytool-accent", color);
-					updateActiveThemeIndicators();
-				});
+			syncThemeUI();
+
+			// Mobile slide-out drawer controls
+			const menuToggleButtons = document.querySelectorAll(".menu-toggle-btn");
+			const mobileMenuCloseBtn = document.getElementById("mobileMenuCloseBtn");
+			const mobileMenuOverlay = document.getElementById("mobileMenuOverlay");
+			const mobileDrawer = document.getElementById("mobileDrawer");
+
+			function openMobileDrawer() {
+				mobileMenuOverlay?.classList.remove("pointer-events-none", "opacity-0");
+				mobileMenuOverlay?.classList.add("opacity-100");
+				mobileDrawer?.classList.remove("translate-x-full");
+				document.body.style.overflow = "hidden";
+			}
+
+			function closeMobileDrawer() {
+				mobileMenuOverlay?.classList.remove("opacity-100");
+				mobileMenuOverlay?.classList.add("opacity-0", "pointer-events-none");
+				mobileDrawer?.classList.add("translate-x-full");
+				document.body.style.overflow = "";
+			}
+
+			menuToggleButtons.forEach((btn) => btn.addEventListener("click", openMobileDrawer));
+			mobileMenuCloseBtn?.addEventListener("click", closeMobileDrawer);
+			mobileMenuOverlay?.addEventListener("click", closeMobileDrawer);
+			document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+				link.addEventListener("click", closeMobileDrawer);
 			});
 		</script>
 	</body>

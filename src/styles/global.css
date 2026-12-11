@@ -30,6 +30,7 @@
   
   --border-neo: #111111;
   --shadow-neo: #111111;
+  --shadow-card: #111111;
   
   --text-main: #111111;
   --text-muted: #555555;
@@ -45,6 +46,7 @@
 }
 
 /* 2. DARK CHALKBOARD / CYBER RETRO MODE */
+/* Softer resting shadows keep 2,300+ cards comfortable at night, while hover & buttons keep the warm gold glow */
 html.theme-dark {
   --bg-canvas: #121317;
   --bg-card: #1c1d23;
@@ -53,6 +55,7 @@ html.theme-dark {
   
   --border-neo: #000000;
   --shadow-neo: #ffc700;
+  --shadow-card: #08090c;
   
   --text-main: #f8f9fa;
   --text-muted: #a3a8b8;
@@ -91,7 +94,7 @@ h1, h2, h3, .font-heading {
 .neo-card {
   background-color: var(--bg-card);
   border: 2.5px solid var(--border-neo);
-  box-shadow: 4px 4px 0px var(--shadow-neo);
+  box-shadow: 4px 4px 0px var(--shadow-card);
   border-radius: 1rem;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -99,7 +102,7 @@ h1, h2, h3, .font-heading {
 .neo-card-interactive {
   background-color: var(--bg-card);
   border: 2.5px solid var(--border-neo);
-  box-shadow: 4px 4px 0px var(--shadow-neo);
+  box-shadow: 4px 4px 0px var(--shadow-card);
   border-radius: 1rem;
   transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
 }

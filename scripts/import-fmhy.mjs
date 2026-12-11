@@ -2,8 +2,21 @@
  * ============================================================================
  * FMHY TOOL IMPORTER SCRIPT (COMPLETE WIKI & TOOLS HIERARCHY)
  * ============================================================================
- * Fetches curated tools from both the "Wiki" categories and the "Tools" categories
- * from FMHY's official GitHub repository and structures them cleanly in src/data/tools.json.
+ * What this script does:
+ * Fetches the latest curated links from FMHY's official GitHub markdown
+ * files (both Wiki and Tools sections), cleans up titles and descriptions,
+ * and saves them into:
+ *   - src/data/tools.json (the full tool directory)
+ *   - src/data/meta.json  (the automatic "Last updated" date & total count)
+ *
+ * How to run anytime:
+ *   npm run sync
+ *
+ * Where you can customize:
+ * - Change `DEFAULT_CATEGORY_LIMIT` below to pull more or fewer tools per category
+ *   (use `Infinity` if you ever want every single entry with no cap).
+ * - Add or rename categories inside `wikiFiles` or `toolsFiles` below.
+ * ============================================================================
  */
 
 import fs from 'node:fs';
@@ -13,33 +26,54 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Maximum number of tools saved per category (keeps the page fast and smooth)
+const DEFAULT_CATEGORY_LIMIT = 100;
+
 // 1. WIKI CATEGORIES
 const wikiFiles = [
-  { file: 'privacy.md', category: 'Adblocking / Privacy', limit: 15 },
-  { file: 'ai.md', category: 'Artificial Intelligence', limit: 20 },
-  { file: 'video.md', category: 'Movies / TV / Anime', limit: 15 },
-  { file: 'audio.md', category: 'Music / Podcasts / Radio', limit: 15 },
-  { file: 'gaming.md', category: 'Gaming / Emulation', limit: 15 },
-  { file: 'reading.md', category: 'Books / Comics / Manga', limit: 15 },
-  { file: 'downloading.md', category: 'Downloading', limit: 12 },
-  { file: 'torrenting.md', category: 'Torrenting', limit: 12 },
-  { file: 'educational.md', category: 'Educational', limit: 15 },
-  { file: 'mobile.md', category: 'Android / iOS', limit: 12 },
-  { file: 'linux-macos.md', category: 'Linux / macOS', limit: 15 }
+  { file: 'privacy.md', category: 'Adblocking / Privacy', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'ai.md', category: 'Artificial Intelligence', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'video.md', category: 'Movies / TV / Anime', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'audio.md', category: 'Music / Podcasts / Radio', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'gaming.md', category: 'Gaming / Emulation', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'reading.md', category: 'Books / Comics / Manga', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'downloading.md', category: 'Downloading', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'torrenting.md', category: 'Torrenting', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'educational.md', category: 'Educational', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'mobile.md', category: 'Android / iOS', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'linux-macos.md', category: 'Linux / macOS', limit: DEFAULT_CATEGORY_LIMIT }
 ];
 
 // 2. TOOLS CATEGORIES
 const toolsFiles = [
-  { file: 'system-tools.md', category: 'System Tools', limit: 15 },
-  { file: 'file-tools.md', category: 'File Tools', limit: 15 },
-  { file: 'internet-tools.md', category: 'Internet Tools', limit: 15 },
-  { file: 'social-media-tools.md', category: 'Social Media Tools', limit: 12 },
-  { file: 'text-tools.md', category: 'Text Tools', limit: 12 },
-  { file: 'gaming-tools.md', category: 'Gaming Tools', limit: 12 },
-  { file: 'image-tools.md', category: 'Image Tools', limit: 15 },
-  { file: 'video-tools.md', category: 'Video Tools', limit: 15 },
-  { file: 'developer-tools.md', category: 'Developer Tools', limit: 20 }
+  { file: 'system-tools.md', category: 'System Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'file-tools.md', category: 'File Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'internet-tools.md', category: 'Internet Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'social-media-tools.md', category: 'Social Media Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'text-tools.md', category: 'Text Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'gaming-tools.md', category: 'Gaming Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'image-tools.md', category: 'Image Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'video-tools.md', category: 'Video Tools', limit: DEFAULT_CATEGORY_LIMIT },
+  { file: 'developer-tools.md', category: 'Developer Tools', limit: DEFAULT_CATEGORY_LIMIT }
 ];
+
+const OPEN_SOURCE_HOSTS = ['github.com', 'gitlab.com', 'codeberg.org', 'sr.ht', 'git.'];
+const SKIP_COMPANION_LABELS = new Set([
+  '2', '3', '4', 'GitHub', 'Discord', 'Reddit', 'Subreddit', 'Instances',
+  'Web Version', 'Add Features', 'Limits', 'Resources', 'Learning',
+  'Usage Tracker', 'X', 'Telegram', 'Mirror', 'Status'
+]);
+
+function detectPricingLabel(url, isStarred) {
+  if (isStarred) return '⭐ Top Pick';
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (OPEN_SOURCE_HOSTS.some((oss) => host.includes(oss))) {
+      return 'Free / Open Source';
+    }
+  } catch {}
+  return 'Free';
+}
 
 async function fetchCategoryList(list, sectionName) {
   const result = [];
@@ -49,42 +83,56 @@ async function fetchCategoryList(list, sectionName) {
     const rawUrl = `https://raw.githubusercontent.com/fmhy/edit/main/docs/${item.file}`;
     try {
       const response = await fetch(rawUrl);
-      if (!response.ok) continue;
+      if (!response.ok) {
+        console.warn(`! Skipped ${item.category} (${response.status})`);
+        continue;
+      }
 
       const text = await response.text();
       const lines = text.split('\n');
       let count = 0;
 
-      for (const line of lines) {
-        if (!line.startsWith('*')) continue;
+      for (const rawLine of lines) {
+        // Support both top-level bullets and indented sub-bullets
+        const trimmedLine = rawLine.trim();
+        if (!trimmedLine.startsWith('* ') && !trimmedLine.startsWith('- ')) continue;
 
-        const isStarred = line.includes('⭐');
-        const dashIndex = line.indexOf(' - ');
-        const beforeDash = dashIndex !== -1 ? line.slice(0, dashIndex) : line;
-        let desc = dashIndex !== -1 ? line.slice(dashIndex + 3).trim() : '';
+        const isStarred = trimmedLine.includes('⭐');
+        const dashIndex = trimmedLine.indexOf(' - ');
+        const beforeDash = dashIndex !== -1 ? trimmedLine.slice(0, dashIndex) : trimmedLine;
+        let desc = dashIndex !== -1 ? trimmedLine.slice(dashIndex + 3).trim() : '';
 
-        // Extract markdown links before the dash
+        // Extract markdown links before the description dash
         const linkMatches = [...beforeDash.matchAll(/\[([^[\]]+)\]\((https?:\/\/[^)\s]+)\)/g)];
         if (linkMatches.length === 0) continue;
 
-        const primaryName = linkMatches[0][1].trim();
+        const primaryName = linkMatches[0][1].replace(/[*_`]/g, '').trim();
         const primaryUrl = linkMatches[0][2].trim();
 
-        if (primaryUrl.includes('reddit.com/r/FREEMEDIAHECKYEAH') || primaryUrl.includes('fmhy.net')) continue;
+        if (
+          !primaryName ||
+          primaryUrl.includes('reddit.com/r/FREEMEDIAHECKYEAH') ||
+          primaryUrl.includes('fmhy.net') ||
+          primaryUrl.includes('fmhy.pages.dev')
+        ) {
+          continue;
+        }
         if (seenUrls.has(primaryUrl)) continue;
         seenUrls.add(primaryUrl);
 
         let cleanName = primaryName;
-        const companions = linkMatches.slice(1)
-          .map(m => m[1].trim())
-          .filter(n => !['2', '3', 'GitHub', 'Discord', 'Reddit', 'Subreddit', 'Instances', 'Web Version', 'Add Features', 'Limits', 'Resources', 'Learning', 'Usage Tracker', 'X'].includes(n));
+        const companions = linkMatches
+          .slice(1)
+          .map((m) => m[1].replace(/[*_`]/g, '').trim())
+          .filter((n) => n && !SKIP_COMPANION_LABELS.has(n));
 
         if (companions.length > 0) {
-          cleanName += ' / ' + companions.join(' / ');
+          cleanName += ' / ' + companions.slice(0, 3).join(' / ');
         }
 
         desc = desc
           .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+          .replace(/<[^>]+>/g, '')
           .replace(/[*_~`]/g, '')
           .replace(/\s*\/\s*$/, '')
           .trim();
@@ -96,7 +144,7 @@ async function fetchCategoryList(list, sectionName) {
           url: primaryUrl,
           category: item.category,
           section: sectionName,
-          pricing: isStarred ? '⭐ Top Pick' : 'Free / Open Source',
+          pricing: detectPricingLabel(primaryUrl, isStarred),
           description: desc || 'Curated community resource and utility.'
         });
 
@@ -112,15 +160,43 @@ async function fetchCategoryList(list, sectionName) {
 }
 
 async function runImporter() {
-  console.log('Fetching full FMHY hierarchy (Wiki + Tools)...');
+  console.log(`Fetching FMHY directory (up to ${DEFAULT_CATEGORY_LIMIT} tools per category)...`);
   const wikiTools = await fetchCategoryList(wikiFiles, 'Wiki');
   const utilityTools = await fetchCategoryList(toolsFiles, 'Tools');
-  
+
   const allTools = [...wikiTools, ...utilityTools];
+  if (allTools.length === 0) {
+    console.error('\n⚠️ No tools could be fetched (are you offline?). Keeping your existing tools.json untouched.');
+    process.exit(1);
+  }
+
   const outputPath = path.resolve(__dirname, '../src/data/tools.json');
+  const metaPath = path.resolve(__dirname, '../src/data/meta.json');
+
+  const formattedDate = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric'
+  });
+
   fs.writeFileSync(outputPath, JSON.stringify(allTools, null, 2), 'utf8');
+  fs.writeFileSync(
+    metaPath,
+    JSON.stringify(
+      {
+        lastUpdated: formattedDate,
+        totalTools: allTools.length,
+        wikiCount: wikiTools.length,
+        toolsCount: utilityTools.length
+      },
+      null,
+      2
+    ),
+    'utf8'
+  );
 
   console.log(`\n🎉 Success! Wrote ${allTools.length} total tools (${wikiTools.length} Wiki, ${utilityTools.length} Tools) to: ${outputPath}`);
+  console.log(`📅 Updated meta.json date to: ${formattedDate}`);
 }
 
 runImporter();
